@@ -381,6 +381,8 @@
     return scored.slice(0, limit || 2).map((x) => x.d);
   }
 
+  const AFF_NOTICE = '이 페이지의 일부 링크는 쿠팡 파트너스 및 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 이에 따른 일정액의 수수료를 제공받습니다.';
+
   function dealCardHTML(d, placement) {
     const metaBits = [d.value, d.source, d.checkedAt ? d.checkedAt.slice(5).replace('-', '/') + ' 확인' : ''].filter(Boolean);
     return '<a class="deal-card" href="' + esc(d.url) + '" target="_blank" rel="sponsored noopener"' +
@@ -409,7 +411,7 @@
         (usedFallback ? '오늘 확인한 특가' : '관련 특가') + '</h3></div>' +
       deals.map((d) => dealCardHTML(d, o.placement || (o.fallback ? 'tool' : 'guide'))).join('') +
       '<button class="ds-more" type="button" data-tab="deal">특가 전체 보기 →</button>' +
-      '<p class="ds-note">쿠팡 파트너스 등 제휴 링크입니다. 구매 가격은 같고, 일부 금액을 수수료로 받을 수 있어요. 가격·재고는 확인 날짜 이후 바뀔 수 있습니다.</p>' +
+      '<p class="ds-note">' + esc(AFF_NOTICE) + ' 구매 가격은 같고, 가격·재고는 확인 날짜 이후 바뀔 수 있습니다.</p>' +
     '</section>';
   }
 
@@ -430,7 +432,7 @@
           { y: 122, label: '연금저축·IRP', pct: 16.5, value: '16.5%', fill: '#c99a12' },
           { y: 148, label: '월세', pct: 17, value: '17%', fill: '#c99a12' }
         ];
-        const g0 = '<text x="0" y="10" font-size="9.5" font-weight="700" fill="#5d677d" ' + D_FONT + '>소득공제 · 과세표준에서 빼는 비율</text>';
+        const g0 = '<text x="0" y="12" font-size="9.5" font-weight="700" fill="#5d677d" ' + D_FONT + '>소득공제 · 과세표준에서 빼는 비율</text>';
         const g1 = '<text x="0" y="110" font-size="9.5" font-weight="700" fill="#5d677d" ' + D_FONT + '>세액공제 · 세금에서 직접 빼는 비율</text>';
         const bar = function (r) {
           const w = Math.max(2, r.pct / MAXP * BAR_MAX);
@@ -442,7 +444,7 @@
         return '<svg viewBox="0 0 340 200" role="img" aria-label="소득공제·세액공제 항목별 공제율 막대 도표">' +
           g0 + rows.slice(0, 3).map(bar).join('') + g1 + rows.slice(3).map(bar).join('') +
           '<line x1="0" y1="176" x2="340" y2="176" stroke="#e8e2d5" stroke-width="1"/>' +
-          '<text x="0" y="190" font-size="8.5" fill="#7d8698" ' + D_FONT + '>공제 한도: 카드 총급여 7천만 이하 300만 / 초과 250만원 · 연금 900만원 · 월세 1,000만원</text>' +
+          '<text x="0" y="190" font-size="9" fill="#7d8698" ' + D_FONT + '>공제 한도: 카드 총급여 7천만 이하 300만 / 초과 250만원 · 연금 900만원 · 월세 1,000만원</text>' +
         '</svg>';
       }
     },
@@ -466,10 +468,10 @@
               '<text x="' + cx + '" y="' + (y + h + 14) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#2a3247" ' + D_FONT + '>' + s.base + '</text>';
           }).join('') +
           '<line x1="16" y1="' + (y + h + 22) + '" x2="316" y2="' + (y + h + 22) + '" stroke="#d9d3c6" stroke-width="1"/>' +
-          '<text x="16" y="' + (y + h + 36) + '" text-anchor="middle" font-size="8.5" fill="#7d8698" ' + D_FONT + '>0</text>' +
-          '<text x="136" y="' + (y + h + 36) + '" text-anchor="middle" font-size="8.5" fill="#7d8698" ' + D_FONT + '>200</text>' +
-          '<text x="256" y="' + (y + h + 36) + '" text-anchor="middle" font-size="8.5" fill="#7d8698" ' + D_FONT + '>400</text>' +
-          '<text x="316" y="' + (y + h + 36) + '" text-anchor="end" font-size="8.5" fill="#7d8698" ' + D_FONT + '>500kWh</text>' +
+          '<text x="16" y="' + (y + h + 36) + '" text-anchor="middle" font-size="9" fill="#7d8698" ' + D_FONT + '>0</text>' +
+          '<text x="136" y="' + (y + h + 36) + '" text-anchor="middle" font-size="9" fill="#7d8698" ' + D_FONT + '>200</text>' +
+          '<text x="256" y="' + (y + h + 36) + '" text-anchor="middle" font-size="9" fill="#7d8698" ' + D_FONT + '>400</text>' +
+          '<text x="316" y="' + (y + h + 36) + '" text-anchor="end" font-size="9" fill="#7d8698" ' + D_FONT + '>500kWh</text>' +
           '<line x1="256" y1="' + (y - 22) + '" x2="256" y2="' + (y + h + 22) + '" stroke="#d9483b" stroke-width="1" stroke-dasharray="3 3"/>' +
           '<circle cx="256" cy="' + (y + h) + '" r="3" fill="#d9483b"/>' +
           '<rect x="16" y="160" width="324" height="40" rx="8" fill="#fdf3d8" stroke="#f0dfae"/>' +
@@ -507,14 +509,14 @@
         }).join('');
         const yes = rows.slice(1, 4).map(function (r) {
           const next = rows[rows.indexOf(r) + 1];
-          return '<text x="' + (W / 2 + 5) + '" y="' + ((r.y + r.h + next.y) / 2 + 3) + '" font-size="8" fill="#7d8698" ' + D_FONT + '>예</text>';
+          return '<text x="' + (W / 2 + 5) + '" y="' + ((r.y + r.h + next.y) / 2 + 3) + '" font-size="8.5" fill="#7d8698" ' + D_FONT + '>예</text>';
         }).join('');
         const branches = dec.map(function (r) {
           const cy = r.y + r.h / 2;
           return '<line x1="' + W + '" y1="' + cy + '" x2="248" y2="' + cy + '" stroke="#c9c1b0" stroke-width="1" stroke-dasharray="3 3"/>' +
-            '<text x="222" y="' + (cy - 4) + '" font-size="8" fill="#7d8698" ' + D_FONT + '>아니오</text>' +
+            '<text x="222" y="' + (cy - 4) + '" font-size="8.5" fill="#7d8698" ' + D_FONT + '>아니오</text>' +
             '<rect x="252" y="' + (cy - 12) + '" width="88" height="24" rx="6" fill="#ffffff" stroke="#e8e2d5"/>' +
-            '<text x="296" y="' + (cy + 3.5) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#5d677d" ' + D_FONT + '>건너뛰기</text>';
+            '<text x="296" y="' + (cy + 3.5) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5d677d" ' + D_FONT + '>건너뛰기</text>';
         }).join('');
         return '<svg viewBox="0 0 340 304" role="img" aria-label="0원 체험단 선별 체크 흐름 도표">' +
           boxes + arrows + yes + branches + '</svg>';
@@ -627,7 +629,11 @@
 
     b.innerHTML = parts.join('');
     const dealsHTML = relatedDealsHTML(it, { fallback: false });
-    if (dealsHTML) b.insertAdjacentHTML('beforeend', dealsHTML);
+    if (dealsHTML) {
+      b.insertAdjacentHTML('beforeend', dealsHTML);
+    } else if (DEAL_CATS.indexOf(it.cat) >= 0 && it.url) {
+      b.insertAdjacentHTML('beforeend', '<p class="affiliate-note">' + esc(AFF_NOTICE) + '</p>');
+    }
 
     const fav = state.favs.has(it.id);
     const isAffiliate = DEAL_CATS.indexOf(it.cat) >= 0 && !!it.url;

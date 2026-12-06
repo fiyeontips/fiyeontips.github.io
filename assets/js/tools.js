@@ -605,8 +605,7 @@
       '<div class="tips">' + nextTip + compare +
         '<div class="tip"><span class="tip-ico">🧥</span><div><b>난방비 팁</b> — 실내 1℃ 낮추면 난방 에너지가 약 7% 줄고, 보일러는 껐다 켜기보다 외출 모드로 유지하는 편이 유리합니다. 창문 문풍지·뽁뽁이는 가장 싼 단열재예요.</div></div>' +
       '</div>' +
-      '<button class="m-guide-cta" type="button" data-item="guide-winter-electricity-heating">전기요금 구조와 절약 7가지 읽기 →</button>' +
-      '<button class="m-guide-cta" type="button" data-tab="deal" style="background:#fdf4de;border-color:#eeda9f;color:#7a5a0c">겨울 준비 특가 보기 →</button>';
+      '<button class="m-guide-cta" type="button" data-item="guide-winter-electricity-heating">전기요금 구조와 절약 7가지 읽기 →</button>';
   }
 
   /* ======================= 4. 숨은 돈 체크리스트 ======================= */
