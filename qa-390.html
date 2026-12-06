@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>QA 390</title>
+<style>
+  html,body{margin:0;background:#4a4a4a;display:flex;justify-content:center}
+  iframe{width:390px;height:844px;border:0;background:#faf7f0}
+</style></head>
+<body>
+<iframe id="f" title="mobile preview" src="index.html"></iframe>
+<script>
+  var p = new URLSearchParams(location.search).get('p') || 'index.html';
+  document.getElementById('f').src = p;
+</script>
+</body></html>
