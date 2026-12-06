@@ -98,9 +98,9 @@
 
   function filtered() {
     let list = activeItems();
-    if (state.activeCat !== 'all') list = list.filter((it) => it.cat === state.activeCat);
-    if (state.favOnly) list = list.filter((it) => state.favs.has(it.id));
     const q = state.query.trim().toLowerCase();
+    if (!q && state.activeCat !== 'all') list = list.filter((it) => it.cat === state.activeCat);
+    if (state.favOnly) list = list.filter((it) => state.favs.has(it.id));
     if (q) {
       const words = q.split(/\s+/).filter(Boolean);
       list = list.filter((it) => {
@@ -208,7 +208,7 @@
   function ddayBadge(it) {
     const d = daysLeft(it.deadline);
     if (d === null) {
-      const label = it.cat === 'quiz' ? '종료일 미표기' : '상시';
+      const label = it.cat === 'quiz' ? '종료일 미표기' : it.cat === 'deal' ? '가격 변동' : '상시';
       return '<span class="dday" data-tone="none">' + label + '</span>';
     }
     if (d === 0) return '<span class="dday" data-tone="today">오늘 마감</span>';
@@ -245,7 +245,7 @@
     const list = filtered();
     const cards = $('#cards');
     const cat = state.activeCat === 'all' ? { name: '전체' } : catOf(state.activeCat);
-    $('#listTitle').textContent = state.favOnly ? '찜한 항목' : cat.name;
+    $('#listTitle').textContent = state.query.trim() ? '‘' + state.query.trim() + '’ 검색 결과' : (state.favOnly ? '찜한 항목' : cat.name);
     $('#listCount').textContent = list.length + '건';
     cards.setAttribute('aria-busy', 'false');
 

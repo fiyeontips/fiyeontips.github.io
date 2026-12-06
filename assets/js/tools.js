@@ -167,6 +167,8 @@
     function showResult(card, isSaved, ctx2) {
       const gr = ctx2.body.querySelector('.tarot-grid');
       if (gr) gr.style.display = 'none';
+      const it = ctx2.body.querySelector('.tarot-intro');
+      if (it) it.style.display = 'none';
       const wrap = h(
         '<div class="tarot-result">' +
           '<div class="tarot-big">' +
@@ -554,6 +556,9 @@
     } else {
       nextTip = '<div class="tip"><span class="tip-ico">🔥</span><div><b>이미 ' + tierNames[2] + '입니다.</b> 1kWh당 약 ' +
         Math.round((ELE.rates[2] + ELE.climate + ELE.fuel) * 1.137) + '원이라, 지금 10kWh를 줄이면 약 ' + won(10 * (ELE.rates[2] + ELE.climate + ELE.fuel) * 1.137) + '이 아껴져요.</div></div>';
+      if (r.usage <= bounds[1] + 20) {
+        nextTip += '<div class="tip"><span class="tip-ico">⚠️</span><div><b>' + bounds[1] + 'kWh로 1kWh만 줄여도 기본요금이 7,300원→1,600원</b>으로 바뀌어 약 6,780원이 줄어요. 이번 달은 ' + bounds[1] + 'kWh 아래로 내리는 게 가장 큰 절약입니다.</div></div>';
+      }
     }
     if (r.isSuper) {
       nextTip += '<div class="tip"><span class="tip-ico">🚨</span><div><b>1,000kWh 초과분은 736.2원/kWh</b> — 이번 달 초과분 ' + Math.round(r.usage - 1000) + 'kWh에 약 ' + won(r.superAmt) + '이 붙었습니다.</div></div>';
