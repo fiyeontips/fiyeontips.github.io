@@ -324,6 +324,8 @@
     $('#activeFilter').hidden = true;
     renderTabs();
     renderList();
+    const activeBtn = $('#tabs [data-cat="' + CSS.escape(id) + '"]');
+    if (activeBtn) { try { activeBtn.focus({ preventScroll: true }); } catch (_) {} }
     scrollToList();
   }
 
@@ -369,6 +371,7 @@
   function openModalShell(kicker, title) {
     state.lastFocus = document.activeElement;
     modal.currentItem = null;
+    if (!modal.baseTitle) modal.baseTitle = document.title;
     modal.kickerEl.textContent = kicker || '';
     modal.titleEl.textContent = title || ''; // h2 only
     modal.body.innerHTML = '';
@@ -384,6 +387,7 @@
     document.body.classList.remove('modal-open');
     modal.body.innerHTML = '';
     modal.foot.innerHTML = '';
+    if (modal.baseTitle) document.title = modal.baseTitle;
     if (state.lastFocus && state.lastFocus.focus) {
       try { state.lastFocus.focus({ preventScroll: true }); } catch (_) {}
     }
@@ -448,6 +452,7 @@
       primary;
 
     modal.currentItem = it;
+    document.title = it.title + ' — 필연 오늘득템';
     history.replaceState(null, '', '#' + encodeURIComponent(it.id));
   }
 
