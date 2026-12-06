@@ -1,5 +1,6 @@
 {
   "version": "2026-12-06",
+  "ga4_id": "",
   "brand": {
     "name": "필연 오늘득템",
     "tagline": "특가·체험단·경품퀴즈·재테크 가이드",
@@ -30,7 +31,9 @@
       "title": "전기·난방비 계산",
       "desc": "한전 주택용 누진 3단계 그대로",
       "cta": "계산하기",
-      "badge": "2026년 4분기 요금"
+      "badge": "2026년 4분기 요금",
+      "dealTags": ["가습기", "난방", "겨울"],
+      "dealIds": ["deal-homplanet-humidifier-4l"]
     },
     {
       "id": "checklist",

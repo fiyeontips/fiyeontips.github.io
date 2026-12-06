@@ -4,6 +4,7 @@
   "categories": [
     { "id": "all", "name": "전체", "emoji": "", "alwaysShow": true },
     { "id": "deal", "name": "특가", "emoji": "🔥", "desc": "오늘 확인한 핫딜" },
+    { "id": "essentials", "name": "생필품", "emoji": "🧺", "desc": "생활 필수템·대용량 특가" },
     { "id": "trial", "name": "0원 체험단", "emoji": "🎁", "desc": "자부담 0원만 골라서" },
     { "id": "quiz", "name": "경품 퀴즈", "emoji": "🎯", "desc": "정답·참여 링크까지" },
     { "id": "guide", "name": "꿀팁 가이드", "emoji": "📖", "desc": "여기서 끝까지 읽기" },

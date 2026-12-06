@@ -12,20 +12,23 @@
 
 ```
 index.html                 화면 뼈대 (헤더·검색·탭·카드·모달·푸터)
+about.html                 소개 — 확인·검증 기준, 수익화·제휴 고지
+privacy.html               개인정보처리방침 — 로컬 저장·쿠키·광고·GA4·거부 방법
+contact.html               문의·오류 제보·협업 채널
 favicon.svg                SVG 파비콘
 manifest.webmanifest       홈 화면 추가용
-robots.txt / sitemap.xml   검색엔진
+robots.txt / sitemap.xml   검색엔진 (안내 3페이지 포함)
 404.html                   없는 주소 안내
 assets/
-  css/style.css            디자인 전체 (모바일 퍼스트)
-  js/app.js                데이터 로드 · 탭/검색/찜/모달 · 마감 자동 숨김
+  css/style.css            디자인 전체 (모바일 퍼스트) + 안내 페이지·도표·제휴 CTA
+  js/app.js                데이터 로드 · 탭/검색/찜/모달 · 관련 특가 CTA · SVG 도표 · GA4
   js/tools.js              도구 4종 (타로 · 연말정산 · 전기요금 · 숨은 돈)
   img/logo.png             로고 96px
   img/logo-192.png         로고 192px (애플 터치 아이콘)
   img/og.png               공유 미리보기 1200×630
 data/
-  categories.json          탭(카테고리) 정의
-  site.json                브랜드·제휴 고지·도구 메타·시즌 TOP3·공식 채널
+  categories.json          탭(카테고리) 정의 — essentials(생필품) 포함
+  site.json                브랜드·제휴 고지·도구 메타(dealTags/dealIds)·ga4_id·시즌 TOP3·채널
   items.json               카드 목록 (이 파일만 고치면 사이트가 바뀝니다)
 ```
 
@@ -83,7 +86,7 @@ git push origin main
 | 필드 | 필수 | 설명 |
 | --- | --- | --- |
 | `id` | ✔ | 고유값. 공유 링크(`#id`)와 찜 저장에 쓰입니다. 영문·숫자·하이픈 |
-| `cat` | ✔ | `categories.json`의 id 중 하나 (`deal`·`trial`·`quiz`·`guide`·`contest`·`apptech`·`trip`) |
+| `cat` | ✔ | `categories.json`의 id 중 하나 (`deal`·`essentials`·`trial`·`quiz`·`guide`·`contest`·`apptech`·`trip`) |
 | `title` | ✔ | 카드 제목 |
 | `value` / `valueNote` | ✔ | 카드에 크게 보이는 값과 보조 설명 |
 | `summary` | ✔ | 2줄 요약 |
@@ -97,6 +100,7 @@ git push origin main
 | `detail.type` | | `quiz`(정답 있음) / `survey`(정답 없음) / `event` |
 | `guide` | | 가이드 본문. `{ "readMin": 4, "body": [...] }` |
 | `links` | | `[{ "name": "원문", "url": "https://..." }]` |
+| `related_deal_ids` | | 가이드·도구 하단에 먼저 띄울 특가 ID (예: `["deal-homplanet-humidifier-4l"]`). 없으면 `tags`와 특가 항목의 `tags`·제목·요약이 자동 매칭됩니다 |
 
 ### 가이드 본문 블록
 
@@ -110,6 +114,7 @@ git push origin main
     { "t": "ol", "items": ["순서1", "순서2"] },
     { "t": "callout", "title": "강조 제목", "text": "강조 내용" },
     { "t": "table", "head": ["열1", "열2"], "rows": [["값", "값"]] },
+    { "t": "diagram", "id": "yearend-rates", "title": "선택: 도표 제목 덮어쓰기" },
     { "t": "cta", "tool": "yearend", "text": "계산기 열기" },
     { "t": "cta", "tab": "trial", "text": "체험단 보기" }
   ]
@@ -131,6 +136,30 @@ git push origin main
 
 새 카테고리를 만들려면 `categories.json`에 한 줄 추가하고, `items.json`에 그 id로 항목을 넣으면 됩니다. (색상은 `assets/css/style.css`의 `.card-cat[data-cat="..."]`에서 지정)
 
+### 생필품·핫딜 추가
+`essentials`(🧺 생필품) 카테고리가 이미 정의되어 있습니다. 핫딜과 생필품은 같은 방식으로 넣고, 계산기·가이드 하단의 제휴 CTA 후보가 됩니다.
+
+```json
+{
+  "id": "essentials-3m-tape-2p",
+  "cat": "essentials",
+  "source": "쿠팡파트너스",
+  "tags": ["생필품", "테이프"],
+  "title": "상품명 그대로",
+  "value": "4,900원",
+  "valueNote": "2개 묶음 · 무료배송",
+  "meta": ["2개입", "12-07 가격 확인"],
+  "summary": "한 줄 요약.",
+  "deadline": null,
+  "checkedAt": "2026-12-07",
+  "url": "https://link.coupang.com/a/실제링크"
+}
+```
+
+- `cat`이 `deal` 또는 `essentials`이고 `url`이 있으면 CTA 카드로 쓰일 수 있습니다.
+- 가이드·도구에 **`tags`·`dealTags`** 를 넣어 두면 제목·요약·태그가 겹칠 때 자동으로 붙습니다.
+- 특정 상품을 먼저 보여 주려면 가이드에 `"related_deal_ids": ["상품 id"]`를 넣습니다. 확인되지 않은 제휴 URL은 만들지 마세요.
+
 ---
 
 ## 4. 도구 4종 (모두 무료 · 로그인 없음)
@@ -148,7 +177,46 @@ git push origin main
 
 ---
 
-## 5. 배포 확인 체크리스트
+## 5. 관련 특가·제휴 CTA (수익화 구조)
+
+| 위치 | 뜨는 조건 |
+| --- | --- |
+| 가이드 모달 하단 | `related_deal_ids` 우선 → 없으면 `tags` 자동 매칭. 매칭이 없으면 표시하지 않음 |
+| 도구 결과 하단 | `site.json`의 `tools[].dealIds`·`dealTags` → 없으면 오늘 확인한 특가 1건 |
+| 특가 상세 '바로가기' | `cat:"deal"`·`essentials`이고 `url`이 있을 때 `rel="sponsored"` + `affiliate_click` 이벤트 |
+
+- CTA 카드에는 가격과 **확인 날짜**가 함께 나오고, 하단에 제휴 고지 문구가 붙습니다.
+- 새 특가를 `items.json`에 넣고 `deadline`을 지키면 자동으로 후보가 되고, 마감되면 조용히 빠집니다.
+
+---
+
+## 6. 도표(diagram)·방문 통계(GA4)
+
+### 도표
+가이드 본문에 `{ "t": "diagram", "id": "..." }` 를 넣으면 HTML+SVG 도표가 들어갑니다. 그림자·그라데이션 없이 얇은 선으로만 그립니다.
+
+| id | 내용 | 쓰는 곳 |
+| --- | --- | --- |
+| `yearend-rates` | 소득공제·세액공제 공제율 비교 막대 | 연말정산 공제 5가지 |
+| `ele-tiers` | 주택용 저압 3단계 누진과 400kWh 경계 | 겨울 전기·난방비 |
+| `trial-flow` | 0원 체험단 선별 체크 흐름 | 무료 체험단 가이드 |
+
+새 도표는 `assets/js/app.js`의 `DIAGRAMS` 객체에 `{ title, cap, svg: function(){ return '<svg …>'; } }` 한 덩어리로 추가합니다. 가로 340 기준 좌표로 그리면 390px 모바일에서도 그대로 맞습니다.
+
+### GA4
+`data/site.json`의 `"ga4_id"` 가 비어 있으면 **스크립트도 네트워크 요청도 생기지 않습니다.** 측정 ID(`G-XXXXXXXXXX`)를 넣으면 자동으로 gtag가 로드되고 아래 이벤트가 전송됩니다.
+
+| 이벤트 | 시점 | 담기는 값 |
+| --- | --- | --- |
+| `tool_calculate` | 계산기 결과가 처음 나올 때 | `tool_id`, `action` |
+| `guide_open` | 가이드 모달을 열 때 | `item_id`, `cat`, `read_min` |
+| `affiliate_click` | 제휴 링크를 누를 때 | `item_id`, `item_name`, `placement` |
+
+계산기에 입력한 금액·소득은 이벤트에 담지 않습니다. 광고·통계를 실제로 켜면 `privacy.html`의 '현재 상태' 문단도 함께 고쳐 주세요.
+
+---
+
+## 7. 배포 확인 체크리스트
 
 ```bash
 gh api //repos/fiyeontips/fiyeontips.github.io/pages --jq '.status,.html_url'
@@ -159,7 +227,7 @@ Pages 설정이 비어 있으면 저장소 `Settings → Pages`에서 **Deploy f
 
 ---
 
-## 6. 콘텐츠 원칙
+## 8. 콘텐츠 원칙
 
 - **직접 확인한 것만** 올립니다. 가격·마감·경품은 확인 날짜를 카드에 같이 표시합니다.
 - 임의 가격·임의 링크를 만들지 않습니다.

@@ -1,6 +1,6 @@
 {
   "version": "2026-12-06",
-  "comment": "items.json — 이 파일만 고쳐 push하면 사이트가 바로 갱신됩니다. deadline(YYYY-MM-DD)이 지난 항목은 자동으로 숨겨지고, cat에 해당 항목이 0건인 카테고리 탭은 자동으로 사라집니다.",
+  "comment": "items.json — 이 파일만 고쳐 push하면 사이트가 바로 갱신됩니다. deadline(YYYY-MM-DD)이 지난 항목은 자동으로 숨겨지고, cat에 해당 항목이 0건인 카테고리 탭은 자동으로 사라집니다. cat:\"deal\"(핫딜)·cat:\"essentials\"(생필품) 항목은 계산기·가이드 끝단의 '관련 특가' CTA 후보가 되며, 가이드에 related_deal_ids 를 넣으면 그 순서로 먼저 노출됩니다.",
   "items": [
     {
       "id": "deal-homplanet-humidifier-4l",
@@ -1028,6 +1028,10 @@
             ]
           },
           {
+            "t": "diagram",
+            "id": "yearend-rates"
+          },
+          {
             "t": "h",
             "text": "① 카드 — 25% 문턱을 넘겼는지부터"
           },
@@ -1154,6 +1158,10 @@
               "배송비: 무료배송인지, 반품 배송비를 누가 내는지 확인합니다.",
               "미션 비용: 영상 촬영·소품 구매가 필요한 미션이면 실구매가가 0원이 아니게 됩니다."
             ]
+          },
+          {
+            "t": "diagram",
+            "id": "trial-flow"
           },
           {
             "t": "p",
@@ -1324,6 +1332,9 @@
           "url": "https://cyber.kepco.co.kr/ckepco/front/jsp/CY/E/E/CYEEHP00101.jsp"
         }
       ],
+      "related_deal_ids": [
+        "deal-homplanet-humidifier-4l"
+      ],
       "detail": {
         "highlights": [
           "기타계절 400kWh → 401kWh: 기본요금이 1,600원에서 7,300원으로 바뀌어 약 6,780원이 붙습니다.",
@@ -1366,6 +1377,10 @@
                 "307.3원/kWh"
               ]
             ]
+          },
+          {
+            "t": "diagram",
+            "id": "ele-tiers"
           },
           {
             "t": "p",

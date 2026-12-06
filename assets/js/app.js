@@ -15,7 +15,9 @@
     favOnly: false,
     sort: 'default',
     favs: new Set(),
-    lastFocus: null
+    lastFocus: null,
+    gaReady: false,
+    gaId: ''
   };
 
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -67,6 +69,28 @@
       t.classList.remove('show');
       setTimeout(() => { t.hidden = true; }, 220);
     }, 1900);
+  }
+
+  /* --------------------------- GA4 (경량) --------------------------- */
+  // data/site.json 의 ga4_id 가 비어 있으면 스크립트도, 네트워크 요청도 만들지 않습니다.
+  function initAnalytics() {
+    const id = String((state.site && state.site.ga4_id) || '').trim();
+    if (!/^G-[A-Z0-9]{4,20}$/i.test(id)) return;
+    state.gaId = id;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', id, { anonymize_ip: true });
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+    document.head.appendChild(s);
+    state.gaReady = true;
+  }
+
+  function track(name, params) {
+    if (!state.gaReady || typeof window.gtag !== 'function') return;
+    try { window.gtag('event', name, params || {}); } catch (_) {}
   }
 
   /* --------------------------- 데이터 로드 --------------------------- */
@@ -336,6 +360,168 @@
     if (window.pageYOffset > y - 40) window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
   }
 
+  /* --------------------------- 관련 특가·제휴 CTA --------------------------- */
+  // 구조: 항목(가이드·도구)에 related_deal_ids 가 있으면 그 순서대로,
+  // 없으면 tags·dealTags 와 items.json 의 cat:"deal" 항목(tags·제목·요약)을 맞춰 띄웁니다.
+  // 새 특가를 items.json 에 추가하면 코드 수정 없이 자동으로 후보가 됩니다.
+  const DEAL_CATS = ['deal', 'essentials'];
+
+  function findDeals(q, limit) {
+    const deals = activeItems().filter((x) => DEAL_CATS.indexOf(x.cat) >= 0 && x.url && x.id !== q.id);
+    const ids = q.related_deal_ids || [];
+    const tags = (q.tags || []).map((t) => String(t).toLowerCase()).filter(Boolean);
+    const scored = deals.map((d) => {
+      let score = 0;
+      const idx = ids.indexOf(d.id);
+      if (idx >= 0) score += 100 - idx;
+      const hay = [d.title, d.summary, (d.tags || []).join(' '), (d.meta || []).join(' ')].join(' ').toLowerCase();
+      tags.forEach((t) => { if (t.length >= 2 && hay.includes(t)) score += 10; });
+      return { d: d, score: score };
+    }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score);
+    return scored.slice(0, limit || 2).map((x) => x.d);
+  }
+
+  function dealCardHTML(d, placement) {
+    const metaBits = [d.value, d.source, d.checkedAt ? d.checkedAt.slice(5).replace('-', '/') + ' 확인' : ''].filter(Boolean);
+    return '<a class="deal-card" href="' + esc(d.url) + '" target="_blank" rel="sponsored noopener"' +
+      ' data-affiliate="' + esc(d.id) + '" data-affiliate-name="' + esc(d.title) + '" data-affiliate-placement="' + esc(placement || 'deal') + '">' +
+      '<span class="dc-body">' +
+        '<span class="dc-tag">🔥 특가</span>' +
+        '<b>' + esc(d.title) + '</b>' +
+        '<span class="dc-meta">' + esc(metaBits.join(' · ')) + '</span>' +
+      '</span>' +
+      '<span class="dc-go" aria-hidden="true">보기 ↗</span>' +
+    '</a>';
+  }
+
+  function relatedDealsHTML(q, opt) {
+    const o = opt || {};
+    let deals = findDeals(q, 2);
+    let usedFallback = false;
+    // 도구에는 관련 특가가 아직 없을 때 오늘 확인한 특가 1건만 대신 보여 줍니다(가이드에는 쓰지 않음).
+    if (!deals.length && o.fallback) {
+      deals = activeItems().filter((x) => DEAL_CATS.indexOf(x.cat) >= 0 && x.url).slice(0, 1);
+      usedFallback = deals.length > 0;
+    }
+    if (!deals.length) return '';
+    return '<section class="deal-section" aria-label="관련 특가">' +
+      '<div class="deal-head"><span class="ds-kicker">제휴</span><h3>' +
+        (usedFallback ? '오늘 확인한 특가' : '관련 특가') + '</h3></div>' +
+      deals.map((d) => dealCardHTML(d, o.placement || (o.fallback ? 'tool' : 'guide'))).join('') +
+      '<button class="ds-more" type="button" data-tab="deal">특가 전체 보기 →</button>' +
+      '<p class="ds-note">쿠팡 파트너스 등 제휴 링크입니다. 구매 가격은 같고, 일부 금액을 수수료로 받을 수 있어요. 가격·재고는 확인 날짜 이후 바뀔 수 있습니다.</p>' +
+    '</section>';
+  }
+
+  /* --------------------------- 도표 (HTML+SVG) --------------------------- */
+  // 가이드 본문에서 { "t": "diagram", "id": "..." } 로 불러 씁니다. 그림자·그라데이션 없이 얇은 선만.
+  const D_FONT = 'font-family="Pretendard, -apple-system, Apple SD Gothic Neo, sans-serif"';
+
+  const DIAGRAMS = {
+    'yearend-rates': {
+      title: '공제율 비교 — 같은 100만원, 어디에 쓰느냐',
+      cap: '카드 3종은 과세표준에서 빼는 소득공제, 연금·월세는 세금에서 직접 빼는 세액공제입니다. 방식이 달라 두 숫자를 그대로 더할 수는 없어요.',
+      svg: function () {
+        const BAR_X = 100, BAR_MAX = 200, MAXP = 40;
+        const rows = [
+          { y: 22, label: '신용카드', pct: 15, value: '15%', fill: '#0b1a3a' },
+          { y: 48, label: '체크·현금영수증', pct: 30, value: '30%', fill: '#0b1a3a' },
+          { y: 74, label: '전통시장·대중교통', pct: 40, value: '40%', fill: '#0b1a3a' },
+          { y: 122, label: '연금저축·IRP', pct: 16.5, value: '16.5%', fill: '#c99a12' },
+          { y: 148, label: '월세', pct: 17, value: '17%', fill: '#c99a12' }
+        ];
+        const g0 = '<text x="0" y="10" font-size="9.5" font-weight="700" fill="#5d677d" ' + D_FONT + '>소득공제 · 과세표준에서 빼는 비율</text>';
+        const g1 = '<text x="0" y="110" font-size="9.5" font-weight="700" fill="#5d677d" ' + D_FONT + '>세액공제 · 세금에서 직접 빼는 비율</text>';
+        const bar = function (r) {
+          const w = Math.max(2, r.pct / MAXP * BAR_MAX);
+          return '<text x="0" y="' + (r.y + 10) + '" font-size="10.5" fill="#2a3247" ' + D_FONT + '>' + r.label + '</text>' +
+            '<rect x="' + BAR_X + '" y="' + r.y + '" width="' + BAR_MAX + '" height="13" rx="3" fill="#f0ece2"/>' +
+            '<rect x="' + BAR_X + '" y="' + r.y + '" width="' + w.toFixed(1) + '" height="13" rx="3" fill="' + r.fill + '"/>' +
+            '<text x="' + (BAR_X + BAR_MAX + 7) + '" y="' + (r.y + 10) + '" font-size="9.5" font-weight="700" fill="#12182a" ' + D_FONT + '>' + r.value + '</text>';
+        };
+        return '<svg viewBox="0 0 340 200" role="img" aria-label="소득공제·세액공제 항목별 공제율 막대 도표">' +
+          g0 + rows.slice(0, 3).map(bar).join('') + g1 + rows.slice(3).map(bar).join('') +
+          '<line x1="0" y1="176" x2="340" y2="176" stroke="#e8e2d5" stroke-width="1"/>' +
+          '<text x="0" y="190" font-size="8.5" fill="#7d8698" ' + D_FONT + '>공제 한도: 카드 총급여 7천만 이하 300만 / 초과 250만원 · 연금 900만원 · 월세 1,000만원</text>' +
+        '</svg>';
+      }
+    },
+
+    'ele-tiers': {
+      title: '한전 주택용 저압 3단계 — 400kWh 경계',
+      cap: '2026년 4분기 기준(기후환경 9.0원·연료비 +5.0원 포함 전 단가). 부가세 10%와 전력산업기반기금 2.7%는 별도로 붙습니다.',
+      svg: function () {
+        const y = 52, h = 40;
+        const seg = [
+          { x1: 16, x2: 136, rate: '120.0원', base: '기본 910원', fill: '#8fd0a8' },
+          { x1: 136, x2: 256, rate: '214.6원', base: '기본 1,600원', fill: '#f2c14e' },
+          { x1: 256, x2: 316, rate: '307.3원', base: '기본 7,300원', fill: '#e8897c' }
+        ];
+        return '<svg viewBox="0 0 340 212" role="img" aria-label="주택용 전력 누진 3단계 막대 도표">' +
+          '<text x="0" y="14" font-size="9" fill="#7d8698" ' + D_FONT + '>1kWh당 전력량요금(기후·연료비 포함)</text>' +
+          seg.map(function (s) {
+            const cx = (s.x1 + s.x2) / 2;
+            return '<text x="' + cx + '" y="' + (y - 9) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#12182a" ' + D_FONT + '>' + s.rate + '</text>' +
+              '<rect x="' + s.x1 + '" y="' + y + '" width="' + (s.x2 - s.x1) + '" height="' + h + '" fill="' + s.fill + '"/>' +
+              '<text x="' + cx + '" y="' + (y + h + 14) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#2a3247" ' + D_FONT + '>' + s.base + '</text>';
+          }).join('') +
+          '<line x1="16" y1="' + (y + h + 22) + '" x2="316" y2="' + (y + h + 22) + '" stroke="#d9d3c6" stroke-width="1"/>' +
+          '<text x="16" y="' + (y + h + 36) + '" text-anchor="middle" font-size="8.5" fill="#7d8698" ' + D_FONT + '>0</text>' +
+          '<text x="136" y="' + (y + h + 36) + '" text-anchor="middle" font-size="8.5" fill="#7d8698" ' + D_FONT + '>200</text>' +
+          '<text x="256" y="' + (y + h + 36) + '" text-anchor="middle" font-size="8.5" fill="#7d8698" ' + D_FONT + '>400</text>' +
+          '<text x="316" y="' + (y + h + 36) + '" text-anchor="end" font-size="8.5" fill="#7d8698" ' + D_FONT + '>500kWh</text>' +
+          '<line x1="256" y1="' + (y - 22) + '" x2="256" y2="' + (y + h + 22) + '" stroke="#d9483b" stroke-width="1" stroke-dasharray="3 3"/>' +
+          '<circle cx="256" cy="' + (y + h) + '" r="3" fill="#d9483b"/>' +
+          '<rect x="16" y="160" width="324" height="40" rx="8" fill="#fdf3d8" stroke="#f0dfae"/>' +
+          '<text x="28" y="176" font-size="9.5" font-weight="800" fill="#7a5a0c" ' + D_FONT + '>400kWh → 401kWh: 기본요금 1,600원 → 7,300원</text>' +
+          '<text x="28" y="190" font-size="9" fill="#7a5a0c" ' + D_FONT + '>1kWh 때문에 청구서가 약 6,780원 더 붙습니다.</text>' +
+        '</svg>';
+      }
+    },
+
+    'trial-flow': {
+      title: '0원 체험단 선별 순서',
+      cap: '세 관문을 모두 통과한 건만 신청합니다. 하나라도 걸리면 그 자리에서 접습니다 — 당첨돼도 돈이 나가면 체험단이 아니에요.',
+      svg: function () {
+        const W = 218, R = 8;
+        const rows = [
+          { y: 0, h: 34, t: '캠페인 상세 열기', kind: 'start' },
+          { y: 50, h: 38, t: '자부담 0원인가?', kind: 'q' },
+          { y: 104, h: 38, t: '배송비·반품비 0원인가?', kind: 'q' },
+          { y: 158, h: 38, t: '미션 비용이 없나?', kind: 'q' },
+          { y: 212, h: 38, t: '경쟁률 낮은 순으로 보기', kind: 'step' },
+          { y: 266, h: 38, t: '신청 → 발표일 캘린더 등록', kind: 'end' }
+        ];
+        const dec = rows.filter(function (r) { return r.kind === 'q'; });
+        const boxes = rows.map(function (r) {
+          const fill = r.kind === 'q' ? '#fdf3d8' : r.kind === 'end' ? '#0b1a3a' : '#ffffff';
+          const stroke = r.kind === 'q' ? '#eeda9f' : r.kind === 'end' ? '#0b1a3a' : '#e8e2d5';
+          const tx = r.kind === 'end' ? '#ffffff' : '#12182a';
+          return '<rect x="0" y="' + r.y + '" width="' + W + '" height="' + r.h + '" rx="' + R + '" fill="' + fill + '" stroke="' + stroke + '"/>' +
+            '<text x="' + (W / 2) + '" y="' + (r.y + r.h / 2 + 3.5) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + tx + '" ' + D_FONT + '>' + r.t + '</text>';
+        }).join('');
+        const arrows = rows.slice(0, -1).map(function (r, i) {
+          const y1 = r.y + r.h, y2 = rows[i + 1].y;
+          return '<line x1="' + (W / 2) + '" y1="' + y1 + '" x2="' + (W / 2) + '" y2="' + (y2 - 2) + '" stroke="#b9b1a0" stroke-width="1"/>' +
+            '<path d="M' + (W / 2 - 3) + ' ' + (y2 - 3) + ' L' + (W / 2 + 3) + ' ' + (y2 - 3) + ' L' + (W / 2) + ' ' + (y2 + 2) + ' Z" fill="#b9b1a0"/>';
+        }).join('');
+        const yes = rows.slice(1, 4).map(function (r) {
+          const next = rows[rows.indexOf(r) + 1];
+          return '<text x="' + (W / 2 + 5) + '" y="' + ((r.y + r.h + next.y) / 2 + 3) + '" font-size="8" fill="#7d8698" ' + D_FONT + '>예</text>';
+        }).join('');
+        const branches = dec.map(function (r) {
+          const cy = r.y + r.h / 2;
+          return '<line x1="' + W + '" y1="' + cy + '" x2="248" y2="' + cy + '" stroke="#c9c1b0" stroke-width="1" stroke-dasharray="3 3"/>' +
+            '<text x="222" y="' + (cy - 4) + '" font-size="8" fill="#7d8698" ' + D_FONT + '>아니오</text>' +
+            '<rect x="252" y="' + (cy - 12) + '" width="88" height="24" rx="6" fill="#ffffff" stroke="#e8e2d5"/>' +
+            '<text x="296" y="' + (cy + 3.5) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#5d677d" ' + D_FONT + '>건너뛰기</text>';
+        }).join('');
+        return '<svg viewBox="0 0 340 304" role="img" aria-label="0원 체험단 선별 체크 흐름 도표">' +
+          boxes + arrows + yes + branches + '</svg>';
+      }
+    }
+  };
+
   /* ------------------------------ 모달 ------------------------------ */
   const modal = {
     root: null, body: null, foot: null, titleEl: null, kickerEl: null, panel: null, closeBtn: null
@@ -398,6 +584,7 @@
     const it = state.items.find((x) => x.id === id);
     if (!it) { toast('항목을 찾지 못했어요.'); return; }
     openModalShell((catOf(it.cat).emoji || '') + ' ' + catOf(it.cat).name, it.title);
+    if (it.guide) track('guide_open', { item_id: it.id, cat: it.cat, read_min: it.guide.readMin || null });
 
     const b = modal.body;
     const parts = [];
@@ -439,10 +626,15 @@
       (it.deadline ? '<span>마감 ' + esc(it.deadline) + '</span>' : '') + '</div>');
 
     b.innerHTML = parts.join('');
+    const dealsHTML = relatedDealsHTML(it, { fallback: false });
+    if (dealsHTML) b.insertAdjacentHTML('beforeend', dealsHTML);
 
     const fav = state.favs.has(it.id);
+    const isAffiliate = DEAL_CATS.indexOf(it.cat) >= 0 && !!it.url;
     const primary = it.url
-      ? '<a class="btn btn-primary" href="' + esc(it.url) + '" target="_blank" rel="noopener">바로가기 ↗</a>'
+      ? '<a class="btn btn-primary" href="' + esc(it.url) + '" target="_blank" rel="' + (isAffiliate ? 'sponsored ' : '') + 'noopener"' +
+        (isAffiliate ? ' data-affiliate="' + esc(it.id) + '" data-affiliate-name="' + esc(it.title) + '" data-affiliate-placement="item_modal"' : '') +
+        '>바로가기 ↗</a>'
       : '<button class="btn btn-primary" type="button" data-share>이 페이지 공유하기</button>';
     modal.foot.innerHTML =
       '<button class="btn btn-heart" type="button" data-heart="' + esc(it.id) + '" aria-pressed="' + fav + '" aria-label="찜하기">' +
@@ -485,6 +677,13 @@
           blk.head.map((h) => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
           blk.rows.map((r) => '<tr>' + r.map((c) => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') +
           '</tbody></table></div>');
+      } else if (blk.t === 'diagram') {
+        const dg = DIAGRAMS[blk.id];
+        if (dg) out.push('<figure class="diagram">' +
+          (blk.title || dg.title ? '<figcaption class="diagram-title">' + esc(blk.title || dg.title) + '</figcaption>' : '') +
+          dg.svg() +
+          (dg.cap ? '<p class="diagram-cap">' + esc(dg.cap) + '</p>' : '') +
+          '</figure>');
       } else if (blk.t === 'cta') {
         if (blk.tool) out.push('<button class="m-guide-cta" type="button" data-tool="' + esc(blk.tool) + '">' + esc(blk.text) + ' →</button>');
         else if (blk.tab) out.push('<button class="m-guide-cta" type="button" data-tab="' + esc(blk.tab) + '">' + esc(blk.text) + ' →</button>');
@@ -520,8 +719,18 @@
       close: closeModal,
       comma: comma,
       won: won,
-      today: today
+      today: today,
+      track: function (name, params) {
+        const p = Object.assign({ tool_id: id }, params || {});
+        track(name, p);
+      }
     });
+    const dealsHTML = relatedDealsHTML({
+      id: 'tool-' + id,
+      tags: meta.dealTags || [],
+      related_deal_ids: meta.dealIds || []
+    }, { fallback: true, placement: 'tool' });
+    if (dealsHTML) modal.body.insertAdjacentHTML('beforeend', dealsHTML);
   }
 
   /* ------------------------------ 초기화 ------------------------------ */
@@ -603,6 +812,7 @@
       showLoadError(err);
       return;
     }
+    initAnalytics();
     renderStats();
     renderNotice();
     renderTools();
@@ -626,5 +836,16 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.PickyeonApp = { openItem: openItem, openTool: openTool, toast: toast };
+  // 제휴 링크 클릭은 한 곳에서 잡아 기록합니다(GA4가 켜져 있을 때만 전송).
+  document.addEventListener('click', function (e) {
+    const a = e.target.closest && e.target.closest('a[data-affiliate]');
+    if (!a) return;
+    track('affiliate_click', {
+      item_id: a.dataset.affiliate || '',
+      item_name: a.dataset.affiliateName || '',
+      placement: a.dataset.affiliatePlacement || ''
+    });
+  });
+
+  window.PickyeonApp = { openItem: openItem, openTool: openTool, toast: toast, track: track };
 })();

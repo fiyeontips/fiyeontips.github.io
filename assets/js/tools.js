@@ -158,6 +158,7 @@
         const card = TAROT[Math.floor(Math.random() * TAROT.length)];
         try { localStorage.setItem(tarotKey(), String(card.id)); } catch (_) {}
         Array.from(grid.children).forEach((c) => { c.disabled = true; });
+        if (ctx.track) ctx.track('tool_calculate', { action: 'tarot_draw' });
         showResult(card, false, ctx);
       });
       grid.appendChild(b);
@@ -364,6 +365,7 @@
     document.getElementById('fy-go').addEventListener('click', run);
 
     let t = null;
+    let sent = false;
     function debounceCalc() { clearTimeout(t); t = setTimeout(run, 220); }
 
     function run() {
@@ -372,6 +374,7 @@
         resultHost.innerHTML = '<p class="calc-foot">총급여를 입력하면 바로 계산됩니다. (예: 연봉 5,500만원 → 5,500)</p>';
         return;
       }
+      if (!sent && ctx.track) { sent = true; ctx.track('tool_calculate', { action: 'yearend' }); }
       const v = {
         gross,
         dependents: Number(document.getElementById('fy-dep').value),
@@ -513,6 +516,7 @@
 
     const kwhEl = document.getElementById('fy-kwh');
     const prevEl = document.getElementById('fy-prev');
+    let sent = false;
     function season() {
       const v = document.querySelector('input[name="fy-season"]:checked').value;
       return v === 'auto' ? (auto === 'summer' ? 'summer' : auto === 'winter' ? 'winter' : 'other') : v;
@@ -521,6 +525,7 @@
       const usage = Math.max(0, Math.min(3000, Number(kwhEl.value) || 0));
       const prev = Number(prevEl.value) || 0;
       const s = season();
+      if (!sent && usage > 0 && ctx.track) { sent = true; ctx.track('tool_calculate', { action: 'electric' }); }
       const r = eleBill(usage, s);
       host.innerHTML = eleHTML(r, prev, s);
     }
@@ -706,7 +711,10 @@
         : '<strong>아직 ' + left.length + '개 남았어요</strong><p>바로 할 수 있는 것부터: ' +
           left.slice(0, 3).map((c) => c.title).join(' · ') + '</p>';
     }
-    wrap.addEventListener('change', update);
+    wrap.addEventListener('change', function () {
+      if (ctx.track && !update.sent) { update.sent = true; ctx.track('tool_calculate', { action: 'checklist' }); }
+      update();
+    });
     update();
   }
 
