@@ -243,16 +243,24 @@
   function cardHTML(it) {
     const c = catOf(it.cat);
     const fav = state.favs.has(it.id);
+    const thumb = it.thumb
+      ? '<img class="card-thumb" src="' + esc(it.thumb) + '" alt="" width="76" height="76" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">'
+      : '';
     return '<article class="card" data-id="' + esc(it.id) + '" tabindex="0" aria-label="' + esc(it.title) + ' 상세 보기">' +
       '<div class="card-top">' +
         '<span class="card-cat" data-cat="' + esc(it.cat) + '">' + esc((c.emoji ? c.emoji + ' ' : '') + c.name) + '</span>' +
         '<div class="card-top-right">' + ddayBadge(it) + '</div>' +
       '</div>' +
-      '<h3>' + esc(it.title) + '</h3>' +
-      '<div class="card-value"><strong>' + esc(it.value || '') + '</strong>' +
-        (it.valueNote ? '<span>' + esc(it.valueNote) + '</span>' : '') + '</div>' +
-      '<p class="card-summary">' + esc(it.summary || '') + '</p>' +
-      ((it.meta && it.meta.length) ? '<div class="card-tags">' + it.meta.map((m) => '<span>' + esc(m) + '</span>').join('') + '</div>' : '') +
+      '<div class="card-main">' +
+        '<div class="card-body">' +
+          '<h3>' + esc(it.title) + '</h3>' +
+          '<div class="card-value"><strong>' + esc(it.value || '') + '</strong>' +
+            (it.valueNote ? '<span>' + esc(it.valueNote) + '</span>' : '') + '</div>' +
+          '<p class="card-summary">' + esc(it.summary || '') + '</p>' +
+          ((it.meta && it.meta.length) ? '<div class="card-tags">' + it.meta.map((m) => '<span>' + esc(m) + '</span>').join('') + '</div>' : '') +
+        '</div>' +
+        thumb +
+      '</div>' +
       '<div class="card-foot">' +
         '<span class="card-src"><b>' + esc(it.source || '') + '</b>' + (it.checkedAt ? ' · ' + esc(it.checkedAt.slice(5).replace('-', '/')) + ' 확인' : '') + '</span>' +
         '<span class="card-actions">' +
@@ -290,6 +298,10 @@
     } else {
       note.hidden = true;
     }
+
+    // 쿠팡 파트너스 링크가 보이는 목록에서만 공식 고지 문구를 목록 바로 위에 띄웁니다.
+    const affLine = $('#listAff');
+    if (affLine) affLine.hidden = !list.some((it) => DEAL_CATS.indexOf(it.cat) >= 0 && it.url);
 
     renderTabs();
     syncFavBtn();
@@ -381,12 +393,13 @@
     return scored.slice(0, limit || 2).map((x) => x.d);
   }
 
-  const AFF_NOTICE = '이 페이지의 일부 링크는 쿠팡 파트너스 및 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 이에 따른 일정액의 수수료를 제공받습니다.';
+  const AFF_NOTICE = '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
 
   function dealCardHTML(d, placement) {
     const metaBits = [d.value, d.source, d.checkedAt ? d.checkedAt.slice(5).replace('-', '/') + ' 확인' : ''].filter(Boolean);
     return '<a class="deal-card" href="' + esc(d.url) + '" target="_blank" rel="sponsored noopener"' +
       ' data-affiliate="' + esc(d.id) + '" data-affiliate-name="' + esc(d.title) + '" data-affiliate-placement="' + esc(placement || 'deal') + '">' +
+      (d.thumb ? '<img class="dc-thumb" src="' + esc(d.thumb) + '" alt="" width="44" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
       '<span class="dc-body">' +
         '<span class="dc-tag">🔥 특가</span>' +
         '<b>' + esc(d.title) + '</b>' +
@@ -398,7 +411,9 @@
 
   function relatedDealsHTML(q, opt) {
     const o = opt || {};
-    let deals = findDeals(q, 2);
+    // related_deal_ids 를 3개 이상 지정한 항목은 그만큼 띄웁니다(최대 3). 그 외에는 2개.
+    const want = (q.related_deal_ids || []).length >= 3 ? 3 : 2;
+    let deals = findDeals(q, want);
     let usedFallback = false;
     // 도구에는 관련 특가가 아직 없을 때 오늘 확인한 특가 1건만 대신 보여 줍니다(가이드에는 쓰지 않음).
     if (!deals.length && o.fallback) {
