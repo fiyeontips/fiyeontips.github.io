@@ -533,7 +533,10 @@
       $('#qClear').hidden = !q.value;
       clearTimeout(timer);
       timer = setTimeout(() => {
-        if (state.favOnly) { state.favOnly = false; }
+        if (state.favOnly) {
+          state.favOnly = false;
+          $('#activeFilter').hidden = true;
+        }
         renderList();
       }, 110);
     });
