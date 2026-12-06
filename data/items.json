@@ -1428,44 +1428,6 @@
           }
         ]
       }
-    },
-    {
-      "id": "qa-expired-test",
-      "cat": "quiz",
-      "source": "QA 테스트",
-      "tags": [
-        "테스트"
-      ],
-      "title": "[QA] 마감 지난 항목 자동 숨김 테스트",
-      "value": "테스트",
-      "valueNote": "",
-      "meta": [
-        "테스트"
-      ],
-      "summary": "마감일이 지나면 목록에서 자동으로 숨겨지는지 확인하는 임시 항목입니다.",
-      "deadline": "2026-12-05",
-      "checkedAt": "2026-12-06",
-      "url": "",
-      "detail": {}
-    },
-    {
-      "id": "qa-contest-test",
-      "cat": "contest",
-      "source": "QA 테스트",
-      "tags": [
-        "테스트"
-      ],
-      "title": "[QA] 빈 카테고리 자동 노출 테스트",
-      "value": "테스트",
-      "valueNote": "",
-      "meta": [
-        "테스트"
-      ],
-      "summary": "항목이 1건 생기면 탭이 자동으로 나타나는지 확인하는 임시 항목입니다.",
-      "deadline": null,
-      "checkedAt": "2026-12-06",
-      "url": "",
-      "detail": {}
     }
   ]
 }
