@@ -286,7 +286,7 @@ main { padding-bottom: 40px; }
 .list-count { font-size: 12px; font-weight: 700; color: var(--muted-2); }
 .list-aff {
   font-size: 10.5px; line-height: 1.55; color: var(--muted-2); font-weight: 600;
-  margin: -4px 0 10px;
+  margin: -4px 0 10px; word-break: keep-all;
 }
 .chip-btn {
   border: 1px solid var(--line); background: var(--paper); border-radius: 999px;
