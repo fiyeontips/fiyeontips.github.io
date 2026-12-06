@@ -23,7 +23,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261206f">
+<link rel="stylesheet" href="assets/css/style.css?v=20261206g">
 </head>
 <body>
 <a class="skip-link" href="#page">본문으로 바로 가기</a>
@@ -70,13 +70,13 @@
     <p>사이트는 <strong>직접 입력받는 개인정보가 없습니다.</strong> 검색어, 계산기에 넣은 금액, 체크리스트 체크 상태는 서버로 전송되지 않으며 운영자가 볼 수 없습니다.</p>
     <table class="m-table">
       <thead>
-        <tr><th>구분</th><th>내용</th><th>저장 위치</th><th>보관 기간</th></tr>
+        <tr><th>구분</th><th>저장 내용</th><th>보관 기간</th></tr>
       </thead>
       <tbody>
-        <tr><td>찜한 항목</td><td>하트를 누른 카드의 ID</td><td>이용자 브라우저(localStorage)</td><td>이용자가 삭제할 때까지</td></tr>
-        <tr><td>금전운 타로</td><td>오늘 뽑은 카드 1장</td><td>이용자 브라우저(localStorage)</td><td>당일(자정 이후 초기화)</td></tr>
-        <tr><td>숨은 돈 체크</td><td>체크한 항목 여부</td><td>이용자 브라우저(localStorage)</td><td>이용자가 삭제할 때까지</td></tr>
-        <tr><td>검색어·계산 입력값</td><td>서버 전송 없음</td><td>저장하지 않음</td><td>—</td></tr>
+        <tr><td>찜한 항목</td><td>하트를 누른 카드 ID — 이 기기(localStorage)</td><td>직접 삭제할 때까지</td></tr>
+        <tr><td>금전운 타로</td><td>오늘 뽑은 카드 1장 — 이 기기(localStorage)</td><td>당일(자정 초기화)</td></tr>
+        <tr><td>숨은 돈 체크</td><td>체크한 항목 — 이 기기(localStorage)</td><td>직접 삭제할 때까지</td></tr>
+        <tr><td>검색어·계산 입력값</td><td>서버로 보내지 않고 저장하지 않음</td><td>—</td></tr>
       </tbody>
     </table>
     <p>위 값은 모두 <strong>이용자 기기 안에만</strong> 남습니다. 브라우저의 사이트 데이터를 지우면 함께 삭제되며, 운영자는 이를 복구하거나 열람할 수 없습니다.</p>

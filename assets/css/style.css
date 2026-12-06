@@ -486,21 +486,21 @@ main { padding-bottom: 40px; }
 .page h2 { font-size: 15px; font-weight: 800; color: var(--navy); margin: 24px 0 8px; padding-left: 10px; border-left: 3px solid var(--gold); }
 .page h2:first-of-type { margin-top: 20px; }
 .page h3 { font-size: 13px; font-weight: 800; color: var(--ink); margin: 16px 0 5px; }
-.page p { font-size: 13px; line-height: 1.8; color: #333c4f; }
+.page p { font-size: 13px; line-height: 1.8; color: #333c4f; word-break: keep-all; }
 .page p + p { margin-top: 8px; }
 .page ul, .page ol { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0; }
 .page ul { list-style: none; }
-.page ul li { position: relative; padding-left: 15px; font-size: 12.5px; line-height: 1.7; color: #3d4658; }
+.page ul li { position: relative; padding-left: 15px; font-size: 12.5px; line-height: 1.7; color: #3d4658; word-break: keep-all; }
 .page ul li::before { content: ""; position: absolute; left: 1px; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--gold-deep); }
 .page ol { list-style: none; counter-reset: pg; }
-.page ol li { counter-increment: pg; position: relative; padding-left: 28px; font-size: 12.5px; line-height: 1.7; color: #3d4658; }
+.page ol li { counter-increment: pg; position: relative; padding-left: 28px; font-size: 12.5px; line-height: 1.7; color: #3d4658; word-break: keep-all; }
 .page ol li::before {
   content: counter(pg); position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 50%;
   background: var(--gold-soft); color: #8a6410; font-size: 10.5px; font-weight: 900;
   display: flex; align-items: center; justify-content: center;
 }
 .page .m-table { font-size: 11.5px; }
-.page .m-table th, .page .m-table td { padding: 8px 9px; }
+.page .m-table th, .page .m-table td { padding: 8px 9px; overflow-wrap: anywhere; }
 .page .page-note {
   margin-top: 14px; background: var(--gold-soft); border: 1px solid #f0dfae; border-radius: 12px;
   padding: 11px 13px; font-size: 12px; line-height: 1.7; color: #6b5312;
