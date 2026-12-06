@@ -1,0 +1,718 @@
+/* ==========================================================================
+   필연 오늘득템 — tools.js
+   무료 도구 4종: 금전운 타로 / 연말정산 / 전기·난방비 / 숨은 돈 체크리스트
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const won = (n) => Math.round(n).toLocaleString('ko-KR') + '원';
+  const manwon = (n) => Math.round(n).toLocaleString('ko-KR') + '만원';
+
+  function h(html) {
+    const t = document.createElement('template');
+    t.innerHTML = html.trim();
+    return t.content.firstElementChild;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+  /* ============================ 1. 금전운 타로 ============================ */
+  const TAROT = [
+    {
+      id: 1, emoji: '🌱', name: '금빛 씨앗', key: '복리의 시작',
+      money: '오늘 아낀 작은 돈은 3개월 뒤에 체감으로 돌아옵니다. 큰 결정보다 매일의 1,000원이 먼저예요.',
+      tip: '오늘 마신 커피 한 잔 값(약 4,500원)을 저축계좌로 옮겨 보세요.',
+      item: '텀블러', number: 7, color: '황금색',
+      action: { type: 'tool', id: 'yearend', label: '연금저축 얼마나 넣을지 계산해 보기' }
+    },
+    {
+      id: 2, emoji: '🍀', name: '네잎클로버', key: '뜻밖의 이득',
+      money: '예상하지 못한 환급·포인트가 들어올 수 있는 날입니다. 찾아보지 않으면 그대로 사라져요.',
+      tip: '카드 포인트 통합조회를 1회 돌려 보세요. 3분이면 끝납니다.',
+      item: '동전', number: 3, color: '초록색',
+      action: { type: 'tool', id: 'checklist', label: '숨은 돈 체크리스트 열기' }
+    },
+    {
+      id: 3, emoji: '🧾', name: '영수증의 수호자', key: '증빙의 힘',
+      money: '오늘 남긴 증빙 하나가 연말정산에서 돈이 됩니다. 버리기 전에 사진 한 장.',
+      tip: '이번 달 영수증 3장만 사진으로 남겨 두세요.',
+      item: '메모지', number: 4, color: '아이보리',
+      action: { type: 'tool', id: 'yearend', label: '내 공제 항목 계산하기' }
+    },
+    {
+      id: 4, emoji: '🏺', name: '저금 항아리', key: '먼저 떼어놓기',
+      money: '남은 돈을 모으는 게 아니라, 먼저 떼어놓는 쪽이 오래 갑니다.',
+      tip: '월급날 자동이체를 1만원이라도 걸어 두세요.',
+      item: '유리병', number: 9, color: '남색',
+      action: { type: 'tab', id: 'guide', label: '연말정산 공제 5가지 읽기' }
+    },
+    {
+      id: 5, emoji: '🌊', name: '잔물결', key: '새는 돈',
+      money: '큰 지출보다 매달 새는 작은 결제가 발목을 잡는 날입니다. 정기결제를 한 번 훑어보세요.',
+      tip: '지난달 정기결제 목록에서 안 쓴 것 1개를 해지하세요.',
+      item: '손수건', number: 2, color: '하늘색',
+      action: { type: 'tab', id: 'guide', label: '체험단 0원 기준 확인하기' }
+    },
+    {
+      id: 6, emoji: '🔥', name: '불꽃 예산', key: '충동 경계',
+      money: '오늘은 장바구니가 위험합니다. 결제 버튼보다 24시간이 먼저예요.',
+      tip: '사고 싶은 것을 장바구니에 넣고 내일 다시 보세요.',
+      item: '초콜릿', number: 1, color: '빨간색',
+      action: { type: 'tab', id: 'deal', label: '오늘 특가 비교해서 보기' }
+    },
+    {
+      id: 7, emoji: '🪙', name: '쌍둥이 동전', key: '두 배 적립',
+      money: '같은 돈을 써도 결제 수단에 따라 공제율이 두 배 차이 납니다.',
+      tip: '오늘 결제 한 번은 체크카드로 해 보세요. 공제율 30%.',
+      item: '동전 지갑', number: 8, color: '은색',
+      action: { type: 'tool', id: 'yearend', label: '카드 공제 한도 계산하기' }
+    },
+    {
+      id: 8, emoji: '🧭', name: '나침반', key: '지출 점검',
+      money: '방향을 잃었을 때는 지도보다 고정비를 먼저 봅니다.',
+      tip: '이번 주 고정비 3개(통신·구독·보험)를 확인하세요.',
+      item: '볼펜', number: 6, color: '청록색',
+      action: { type: 'tab', id: 'guide', label: '겨울 전기요금 구조 읽기' }
+    },
+    {
+      id: 9, emoji: '🌳', name: '참나무', key: '천천히 오래',
+      money: '오늘의 선택은 10년 뒤에 보입니다. 연금계좌는 하루라도 빨리 시작하는 쪽이 유리해요.',
+      tip: '연금저축에 1만원이라도 넣어 한도를 채워 보세요.',
+      item: '보온병', number: 5, color: '초록색',
+      action: { type: 'tool', id: 'yearend', label: '연금계좌 절세액 계산하기' }
+    },
+    {
+      id: 10, emoji: '🪞', name: '거울', key: '구독 점검',
+      money: '쓰지 않는 구독은 매달 조용히 빠져나갑니다. 오늘 거울처럼 한 번 비춰 보세요.',
+      tip: '휴대폰 결제 내역에서 정기결제만 모아 보세요.',
+      item: '무선이어폰', number: 11, color: '회색',
+      action: { type: 'tool', id: 'checklist', label: '숨은 돈 10개 점검하기' }
+    },
+    {
+      id: 11, emoji: '🧺', name: '빈 바구니', key: '비우기',
+      money: '안 쓰는 물건을 팔면 지출을 줄이는 것보다 빠릅니다.',
+      tip: '안 쓰는 물건 1개를 중고로 올려 보세요.',
+      item: '에코백', number: 12, color: '베이지',
+      action: { type: 'tab', id: 'trial', label: '0원 체험단 보기' }
+    },
+    {
+      id: 12, emoji: '☂️', name: '우산', key: '비상금',
+      money: '비상금은 금액보다 ‘손대지 않는 통장’이 핵심입니다.',
+      tip: '비상금 통장에 1만원만 옮겨 보세요.',
+      item: '우산', number: 10, color: '감청색',
+      action: { type: 'tool', id: 'checklist', label: '환급 항목 점검하기' }
+    },
+    {
+      id: 13, emoji: '🐢', name: '거북이', key: '꾸준함',
+      money: '하루 3분이 한 달 90분이 됩니다. 앱테크도 루틴이 이깁니다.',
+      tip: '만보기 포인트를 오늘 안에 받아 두세요.',
+      item: '양말', number: 14, color: '카키',
+      action: { type: 'tab', id: 'quiz', label: '경품 퀴즈 보기' }
+    },
+    {
+      id: 14, emoji: '🎯', name: '과녁', key: '목표 저축',
+      money: '목표가 하나면 지출 결정이 빨라집니다.',
+      tip: '올해 안에 모을 금액 1개만 정해 메모해 두세요.',
+      item: '스티커', number: 13, color: '주황색',
+      action: { type: 'tool', id: 'yearend', label: '환급액 계산하기' }
+    },
+    {
+      id: 15, emoji: '🧊', name: '얼음 결정', key: '냉정한 비교',
+      money: '할인율보다 결제 금액을 봐야 하는 날입니다.',
+      tip: '사려는 물건을 3곳에서 가격 비교해 보세요.',
+      item: '손난로', number: 15, color: '흰색',
+      action: { type: 'tab', id: 'deal', label: '오늘 특가 보기' }
+    },
+    {
+      id: 16, emoji: '🌙', name: '달', key: '지름신 주의',
+      money: '밤에 결정한 지출은 다음 날 후회하는 경우가 많습니다.',
+      tip: '오늘 큰 지출은 내일 아침으로 미뤄 보세요.',
+      item: '립밤', number: 16, color: '보라색',
+      action: { type: 'tab', id: 'guide', label: '가이드에서 기준 세우기' }
+    }
+  ];
+
+  const tarotKey = () => 'fy_tarot_' + new Date().toISOString().slice(0, 10);
+
+  function renderTarot(ctx) {
+    const saved = (() => { try { return Number(localStorage.getItem(tarotKey())) || 0; } catch (_) { return 0; } })();
+    const savedCard = saved ? TAROT.find((c) => c.id === saved) : null;
+
+    if (savedCard) {
+      const intro = h('<p class="tarot-intro">오늘은 이미 카드를 뽑았어요. 결과는 자정이 지나면 새로 뽑을 수 있습니다.</p>');
+      ctx.body.appendChild(intro);
+      showResult(savedCard, true, ctx);
+      return;
+    }
+
+    const intro = h('<p class="tarot-intro">오늘 하루 소비운을 카드 한 장으로 봅니다. 카드를 누르면 바로 뒤집혀요. 결과는 오늘 하루 이 기기에 저장됩니다.</p>');
+    ctx.body.appendChild(intro);
+
+    const grid = h('<div class="tarot-grid" role="group" aria-label="타로 카드 16장"></div>');
+    for (let i = 0; i < 16; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tarot-card';
+      b.textContent = '✦';
+      b.setAttribute('aria-label', (i + 1) + '번 카드 뽑기');
+      b.addEventListener('click', () => {
+        const card = TAROT[Math.floor(Math.random() * TAROT.length)];
+        try { localStorage.setItem(tarotKey(), String(card.id)); } catch (_) {}
+        Array.from(grid.children).forEach((c) => { c.disabled = true; });
+        showResult(card, false, ctx);
+      });
+      grid.appendChild(b);
+    }
+    ctx.body.appendChild(grid);
+
+    function showResult(card, isSaved, ctx2) {
+      const gr = ctx2.body.querySelector('.tarot-grid');
+      if (gr) gr.style.display = 'none';
+      const wrap = h(
+        '<div class="tarot-result">' +
+          '<div class="tarot-big">' +
+            '<div class="t-emoji" aria-hidden="true">' + card.emoji + '</div>' +
+            '<div class="t-name">' + card.name + '</div>' +
+            '<div class="t-key">' + card.key + '</div>' +
+          '</div>' +
+          '<div class="tarot-lines">' +
+            '<div class="tarot-line"><span>오늘의 소비운</span><p>' + card.money + '</p></div>' +
+            '<div class="tarot-line"><span>오늘의 절약 팁</span><p>' + card.tip + '</p></div>' +
+            '<div class="tarot-line"><span>행운 아이템 · 숫자 · 색</span><p>' + card.item + ' · ' + card.number + ' · ' + card.color + '</p></div>' +
+          '</div>' +
+          '<button class="m-guide-cta" type="button" data-tarot-action>『' + card.key + '』 ' + card.action.label + ' →</button>' +
+          (isSaved ? '<p class="calc-foot">오늘 뽑은 카드로 고정되어 있어요. 내일 다시 뽑을 수 있습니다.</p>' : '') +
+          '<button class="tarot-again" type="button">다시 뽑기</button>' +
+        '</div>'
+      );
+      wrap.querySelector('[data-tarot-action]').addEventListener('click', () => {
+        ctx2.close();
+        if (card.action.type === 'tool') ctx2.openTool(card.action.id);
+        else {
+          const tabBtn = document.querySelector('[data-cat="' + card.action.id + '"]');
+          if (tabBtn) tabBtn.click();
+        }
+      });
+      wrap.querySelector('.tarot-again').addEventListener('click', () => {
+        try { localStorage.removeItem(tarotKey()); } catch (_) {}
+        clear(ctx2.body);
+        clear(ctx2.foot);
+        renderTarot(ctx2);
+      });
+      ctx2.body.appendChild(wrap);
+    }
+  }
+
+  /* ========================== 2. 연말정산 계산기 ========================== */
+  const TAX_BRACKETS = [
+    { cap: 14000000, rate: 0.06, sub: 0 },
+    { cap: 50000000, rate: 0.15, sub: 1260000 },
+    { cap: 88000000, rate: 0.24, sub: 5760000 },
+    { cap: 150000000, rate: 0.35, sub: 15440000 },
+    { cap: 300000000, rate: 0.38, sub: 19940000 },
+    { cap: 500000000, rate: 0.40, sub: 25940000 },
+    { cap: 1000000000, rate: 0.42, sub: 35940000 },
+    { cap: Infinity, rate: 0.45, sub: 65940000 }
+  ];
+
+  function laborDeduction(gross) {
+    let d;
+    if (gross <= 5000000) d = gross * 0.7;
+    else if (gross <= 15000000) d = 3500000 + (gross - 5000000) * 0.4;
+    else if (gross <= 45000000) d = 7500000 + (gross - 15000000) * 0.15;
+    else if (gross <= 100000000) d = 12000000 + (gross - 45000000) * 0.05;
+    else d = 14750000 + (gross - 100000000) * 0.02;
+    return Math.min(d, 20000000);
+  }
+  function taxOf(base) {
+    if (base <= 0) return 0;
+    const b = TAX_BRACKETS.find((x) => base <= x.cap);
+    return Math.max(0, base * b.rate - b.sub);
+  }
+  function laborTaxCredit(tax, gross) {
+    const raw = tax <= 1300000 ? tax * 0.55 : 1300000 * 0.55 + (tax - 1300000) * 0.3;
+    let cap;
+    if (gross <= 33000000) cap = 740000;
+    else if (gross <= 70000000) cap = 660000;
+    else if (gross <= 120000000) cap = 500000;
+    else cap = 200000;
+    return Math.min(raw, cap);
+  }
+  function cardDeduction(gross, credit, debit, transit, children) {
+    const threshold = gross * 0.25;
+    const total = credit + debit + transit;
+    if (total <= threshold) return { ded: 0, threshold, total, left: threshold - total };
+    let remain = threshold;
+    const cUse = Math.min(credit, remain); remain -= cUse;
+    const dUse = Math.min(debit, remain); remain -= dUse;
+    const tUse = Math.min(transit, remain); remain -= tUse;
+    const cEx = credit - cUse, dEx = debit - dUse, tEx = transit - tUse;
+    const raw = cEx * 0.15 + dEx * 0.30 + tEx * 0.40;
+    const baseLimit = gross <= 70000000 ? 3000000 : 2500000;
+    const perChild = gross <= 70000000 ? 500000 : 250000;
+    const limit = baseLimit + Math.min(children, 2) * perChild;
+    const extraLimit = gross <= 70000000 ? 3000000 : 2000000;
+    const extraDed = tEx * 0.40;
+    const extra = Math.min(Math.max(0, raw - limit), extraLimit, extraDed);
+    return { ded: Math.min(raw, limit) + extra, threshold, total, left: 0, limit, raw };
+  }
+  function hometownCredit(x) {
+    const a = Math.min(x, 100000);
+    const b = Math.min(Math.max(x - 100000, 0), 100000) * 0.40;
+    const c = Math.max(x - 200000, 0) * 0.15;
+    return (a * 100 / 110) + b + c;
+  }
+  function childCredit(n) {
+    if (n <= 0) return 0;
+    if (n === 1) return 250000;
+    if (n === 2) return 550000;
+    return 550000 + (n - 2) * 400000;
+  }
+
+  function calcYearend(v) {
+    const gross = v.gross;
+    const labor = gross - laborDeduction(gross);
+    const pensionIns = gross * 0.045;
+    const health = gross * 0.03545;
+    const ltc = health * 0.1295;
+    const emp = gross * 0.009;
+    const social = pensionIns + health + ltc + emp;
+    const personal = (1 + v.dependents) * 1500000;
+    const card = cardDeduction(gross, v.credit, v.debit, v.transit, v.children);
+    const deduction = personal + social + card.ded;
+    const base = Math.max(0, Math.floor((labor - deduction) / 1000) * 1000);
+    const tax = taxOf(base);
+
+    const cCredit = laborTaxCredit(tax, gross);
+    const pensionRate = gross <= 55000000 ? 0.15 : 0.12;
+    const pension = Math.min(v.pension, 9000000) * pensionRate;
+    const rentBase = gross <= 80000000 ? Math.min(v.rent * 12, 10000000) : 0;
+    const rent = rentBase * (gross <= 55000000 ? 0.17 : 0.15);
+    const home = hometownCredit(v.hometown);
+    const child = childCredit(v.children);
+
+    const creditSum = cCredit + pension + rent + home + child;
+    const decision = Math.max(0, tax - creditSum);
+
+    // 공제를 하나도 챙기지 않았을 때(인적공제·사회보험만)
+    const baseNo = Math.max(0, Math.floor((labor - (personal + social)) / 1000) * 1000);
+    const taxNo = taxOf(baseNo);
+    const decisionNo = Math.max(0, taxNo - laborTaxCredit(taxNo, gross));
+    const saving = Math.max(0, decisionNo - decision);
+
+    return {
+      gross, labor, personal, social, card, deduction, base, tax,
+      cCredit, pension, pensionRate, rent, rentBase, home, child, creditSum, decision,
+      decisionNo, saving, savingWithLocal: saving * 1.1,
+      effRate: gross > 0 ? decision / gross : 0
+    };
+  }
+
+  function moneyField(label, id, ph, hint) {
+    return '<div class="field"><label for="' + id + '">' + label + (hint ? ' <span class="hint">' + hint + '</span>' : '') + '</label>' +
+      '<div class="input-wrap"><input id="' + id + '" type="text" inputmode="numeric" autocomplete="off" placeholder="' + (ph || '0') + '"><span class="input-unit">만원</span></div></div>';
+  }
+
+  function renderYearend(ctx) {
+    const form = h(
+      '<div class="calc-form">' +
+        '<div class="field-row">' +
+          moneyField('총급여 (연봉)', 'fy-gross', '5,500') +
+          '<div class="field"><label for="fy-dep">부양가족 <span class="hint">본인 제외</span></label>' +
+            '<select id="fy-dep"><option value="0">없음</option><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명 이상</option></select></div>' +
+        '</div>' +
+        '<div class="field-row">' +
+          moneyField('신용카드 사용액', 'fy-credit', '1,500', '연간') +
+          moneyField('체크·현금영수증', 'fy-debit', '1,200', '연간') +
+        '</div>' +
+        '<div class="field-row">' +
+          moneyField('대중교통·전통시장', 'fy-transit', '300', '연간') +
+          '<div class="field"><label for="fy-child">자녀 수 <span class="hint">9세 이상</span></label>' +
+            '<select id="fy-child"><option value="0">없음</option><option value="1">1명</option><option value="2">2명</option><option value="3">3명 이상</option></select></div>' +
+        '</div>' +
+        '<div class="field-row">' +
+          moneyField('월세', 'fy-rent', '60', '월') +
+          moneyField('연금저축·IRP', 'fy-pension', '300', '연 납입') +
+        '</div>' +
+        moneyField('고향사랑기부금', 'fy-home', '10', '연간') +
+        '<div class="calc-actions"><button class="btn btn-gold" type="button" id="fy-go">바로 계산하기</button></div>' +
+        '<p class="calc-foot">2026년 귀속(2027년 1~2월 정산) 기준 간이 추정입니다. 국민연금·건강보험료는 총급여 기준으로 추정하며, 부양가족·의료비·교육비·보험료·주택자금 등 다른 공제는 반영하지 않습니다. 실제 환급액은 회사·소득·지출에 따라 달라집니다.</p>' +
+      '</div>'
+    );
+    ctx.body.appendChild(form);
+
+    const resultHost = h('<div id="fy-result"></div>');
+    ctx.body.appendChild(resultHost);
+
+    const ids = ['fy-gross', 'fy-credit', 'fy-debit', 'fy-transit', 'fy-rent', 'fy-pension', 'fy-home'];
+    const getNum = (id) => {
+      const el = document.getElementById(id);
+      const raw = (el.value || '').replace(/[^\d]/g, '');
+      return raw ? Number(raw) * 10000 : 0;
+    };
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => {
+        const raw = el.value.replace(/[^\d]/g, '');
+        el.value = raw ? Number(raw).toLocaleString('ko-KR') : '';
+        debounceCalc();
+      });
+    });
+    document.getElementById('fy-dep').addEventListener('change', debounceCalc);
+    document.getElementById('fy-child').addEventListener('change', debounceCalc);
+    document.getElementById('fy-go').addEventListener('click', run);
+
+    let t = null;
+    function debounceCalc() { clearTimeout(t); t = setTimeout(run, 220); }
+
+    function run() {
+      const gross = getNum('fy-gross');
+      if (!gross) {
+        resultHost.innerHTML = '<p class="calc-foot">총급여를 입력하면 바로 계산됩니다. (예: 연봉 5,500만원 → 5,500)</p>';
+        return;
+      }
+      const v = {
+        gross,
+        dependents: Number(document.getElementById('fy-dep').value),
+        children: Number(document.getElementById('fy-child').value),
+        credit: getNum('fy-credit'),
+        debit: getNum('fy-debit'),
+        transit: getNum('fy-transit'),
+        rent: getNum('fy-rent'),
+        pension: getNum('fy-pension'),
+        hometown: getNum('fy-home')
+      };
+      const r = calcYearend(v);
+      resultHost.innerHTML = yearendHTML(v, r);
+    }
+    run();
+  }
+
+  function yearendHTML(v, r) {
+    const tips = [];
+    const pensionLeft = Math.max(0, 9000000 - Math.min(v.pension, 9000000));
+    if (pensionLeft > 0 && r.decision > 0) {
+      tips.push('<div class="tip"><span class="tip-ico">💸</span><div><b>연금계좌 ' + manwon(pensionLeft / 10000) + ' 여유</b> — 채우면 최대 ' +
+        won(pensionLeft * r.pensionRate * 1.1) + '을 더 돌려받을 수 있어요.</div></div>');
+    }
+    if (r.card.total < r.card.threshold) {
+      tips.push('<div class="tip"><span class="tip-ico">💳</span><div><b>카드 25% 문턱까지 ' + manwon((r.card.threshold - r.card.total) / 10000) + '</b> — 문턱을 넘기 전까지는 공제가 0원입니다. 남은 12월 결제를 체크카드로 모아 보세요.</div></div>');
+    } else if (r.card.raw > (r.card.limit || 0)) {
+      tips.push('<div class="tip"><span class="tip-ico">💳</span><div><b>카드 공제 한도 소진</b> — 기본 한도 ' + manwon((r.card.limit || 0) / 10000) + '을 넘었어요. 추가 한도는 전통시장·대중교통(40%) 몫만 인정됩니다.</div></div>');
+    }
+    if (v.hometown < 100000) {
+      const gain = hometownCredit(v.hometown + 100000) - hometownCredit(v.hometown);
+      tips.push('<div class="tip"><span class="tip-ico">🎁</span><div><b>고향사랑 10만원 채우기</b> — 지금 ' + manwon((100000 - v.hometown) / 10000) + ' 더 넣으면 세금 ' + won(gain * 1.1) + '이 줄고 답례품 3만원이 붙습니다. 30만원부터는 손해예요.</div></div>');
+    }
+    if (r.decision === 0) {
+      tips.unshift('<div class="tip"><span class="tip-ico">⚠️</span><div><b>예상 결정세액이 0원</b> — 세액공제를 더 넣어도 돌려받을 세금이 늘지 않습니다. 연금·기부는 다른 이유가 있을 때만 넣으세요.</div></div>');
+    }
+    if (v.dependents > 0) {
+      tips.push('<div class="tip"><span class="tip-ico">👪</span><div><b>부양가족 ' + v.dependents + '명 반영</b> — 실제로는 의료비·교육비·보험료 공제가 더 붙어 환급이 커지는 경우가 많습니다.</div></div>');
+    }
+
+    return '' +
+      '<div class="calc-result">' +
+        '<span class="r-label">이번 연말정산 예상 절세·환급액</span>' +
+        '<span class="r-main">' + won(r.savingWithLocal) + '</span>' +
+        '<span class="r-sub">공제를 하나도 챙기지 않았을 때보다 <b>지방소득세 포함</b> 이만큼 줄어듭니다. 예상 결정세액은 ' + won(r.decision) + '.</span>' +
+        '<div class="r-chips"><span>실효세율 ' + (r.effRate * 100).toFixed(1) + '%</span><span>과세표준 ' + manwon(r.base / 10000) + '</span></div>' +
+      '</div>' +
+      '<div class="m-h" style="margin-top:4px">계산 내역</div>' +
+      '<dl class="breakdown">' +
+        '<div><dt>총급여</dt><dd>' + won(r.gross) + '</dd></div>' +
+        '<div><dt>근로소득금액 (근로소득공제 차감)</dt><dd>' + won(r.labor) + '</dd></div>' +
+        '<div><dt>인적공제 (본인+부양가족)</dt><dd>−' + won(r.personal) + '</dd></div>' +
+        '<div><dt>국민연금·건강·고용보험 (추정)</dt><dd>−' + won(r.social) + '</dd></div>' +
+        '<div><dt>신용카드 등 소득공제</dt><dd>−' + won(r.card.ded) + '</dd></div>' +
+        '<div class="total"><dt>과세표준</dt><dd>' + won(r.base) + '</dd></div>' +
+        '<div><dt>산출세액</dt><dd>' + won(r.tax) + '</dd></div>' +
+        '<div><dt>근로소득세액공제</dt><dd>−' + won(r.cCredit) + '</dd></div>' +
+        '<div><dt>연금계좌 세액공제 (' + (r.pensionRate * 100).toFixed(0) + '%)</dt><dd>−' + won(r.pension) + '</dd></div>' +
+        '<div><dt>월세 세액공제</dt><dd>−' + won(r.rent) + '</dd></div>' +
+        '<div><dt>고향사랑기부 세액공제</dt><dd>−' + won(r.home) + '</dd></div>' +
+        '<div><dt>자녀 세액공제</dt><dd>−' + won(r.child) + '</dd></div>' +
+        '<div class="total"><dt>예상 결정세액</dt><dd>' + won(r.decision) + '</dd></div>' +
+      '</dl>' +
+      '<div class="m-h" style="margin-top:2px">더 챙길 수 있는 것</div>' +
+      '<div class="tips">' + tips.join('') + '</div>' +
+      '<button class="m-guide-cta" type="button" data-tool="checklist">숨은 돈 체크리스트로 10개 점검하기 →</button>';
+  }
+
+  /* ========================= 3. 전기·난방비 계산기 ========================= */
+  const ELE = {
+    tiers: [200, 400],
+    tiersSummer: [300, 450],
+    rates: [120.0, 214.6, 307.3],
+    base: [910, 1600, 7300],
+    climate: 9.0,
+    fuel: 5.0,
+    vat: 0.10,
+    fund: 0.027,
+    super: 736.2
+  };
+
+  function eleBill(usage, season) {
+    const bounds = season === 'summer' ? ELE.tiersSummer : ELE.tiers;
+    const isSuper = (season === 'summer' || season === 'winter') && usage > 1000;
+    let remain = Math.min(usage, 1000);
+    let energy = 0;
+    const parts = [];
+    for (let i = 0; i < 3; i++) {
+      const lo = i === 0 ? 0 : bounds[i - 1];
+      const hi = i === 2 ? Infinity : bounds[i];
+      const band = Math.min(remain, hi - lo);
+      if (band > 0) {
+        energy += band * ELE.rates[i];
+        parts.push({ tier: i + 1, kwh: band, rate: ELE.rates[i], amount: band * ELE.rates[i] });
+        remain -= band;
+      }
+      if (remain <= 0) break;
+    }
+    let superAmt = 0;
+    if (isSuper) { superAmt = (usage - 1000) * ELE.super; energy += superAmt; }
+    const tierIdx = usage <= bounds[0] ? 0 : usage <= bounds[1] ? 1 : 2;
+    const baseFee = ELE.base[tierIdx];
+    const climate = usage * ELE.climate;
+    const fuel = usage * ELE.fuel;
+    const energyTotal = Math.floor(baseFee + energy + climate + fuel);
+    const vat = Math.round(energyTotal * ELE.vat);
+    const fund = Math.floor(energyTotal * ELE.fund / 10) * 10;
+    const total = Math.floor((energyTotal + vat + fund) / 10) * 10;
+    return { usage, season, tierIdx, baseFee, parts, energy, superAmt, climate, fuel, energyTotal, vat, fund, total, isSuper };
+  }
+
+  function seasonNow() {
+    const m = new Date().getMonth() + 1;
+    if (m === 7 || m === 8) return 'summer';
+    if (m === 12 || m === 1 || m === 2) return 'winter';
+    return 'other';
+  }
+
+  function renderElectric(ctx) {
+    const auto = seasonNow();
+    const form = h(
+      '<div class="calc-form">' +
+        '<div class="field"><label for="fy-kwh">이번 달 전기 사용량 <span class="hint">고지서의 사용량</span></label>' +
+          '<div class="input-wrap"><input id="fy-kwh" type="number" inputmode="numeric" min="0" max="3000" step="1" value="350" placeholder="350"><span class="input-unit">kWh</span></div></div>' +
+        '<div class="field"><label>계절 구간</label><div class="switch-row">' +
+          '<label><input type="radio" name="fy-season" value="auto" checked><span>자동</span></label>' +
+          '<label><input type="radio" name="fy-season" value="other"><span>기타(200·400)</span></label>' +
+          '<label><input type="radio" name="fy-season" value="summer"><span>하계(300·450)</span></label>' +
+        '</div></div>' +
+        '<div class="field"><label for="fy-prev">지난달 사용량 <span class="hint">비교용, 선택</span></label>' +
+          '<div class="input-wrap"><input id="fy-prev" type="number" inputmode="numeric" min="0" max="3000" step="1" placeholder="예: 320"><span class="input-unit">kWh</span></div></div>' +
+        '<p class="calc-foot">한국전력 주택용 전력(저압) 요금표, 기후환경요금 9.0원/kWh, 2026년 4분기 연료비조정요금 +5.0원/kWh, 부가가치세 10%, 전력산업기반기금 2.7% 기준입니다. 복지·대가족 할인, TV수신료, 아파트 단일계약(고압)은 반영하지 않았습니다.</p>' +
+      '</div>'
+    );
+    ctx.body.appendChild(form);
+    const host = h('<div id="fy-ele-result"></div>');
+    ctx.body.appendChild(host);
+
+    const kwhEl = document.getElementById('fy-kwh');
+    const prevEl = document.getElementById('fy-prev');
+    function season() {
+      const v = document.querySelector('input[name="fy-season"]:checked').value;
+      return v === 'auto' ? (auto === 'summer' ? 'summer' : auto === 'winter' ? 'winter' : 'other') : v;
+    }
+    function run() {
+      const usage = Math.max(0, Math.min(3000, Number(kwhEl.value) || 0));
+      const prev = Number(prevEl.value) || 0;
+      const s = season();
+      const r = eleBill(usage, s);
+      host.innerHTML = eleHTML(r, prev, s);
+    }
+    kwhEl.addEventListener('input', run);
+    prevEl.addEventListener('input', run);
+    Array.from(document.querySelectorAll('input[name="fy-season"]')).forEach((el) => el.addEventListener('change', run));
+    run();
+  }
+
+  function eleHTML(r, prevUsage, season) {
+    const bounds = season === 'summer' ? ELE.tiersSummer : ELE.tiers;
+    const tierNames = ['1단계', '2단계', '3단계'];
+    const totalKwh = Math.max(1, r.usage);
+    const bar = '<div class="tier-bar" aria-hidden="true">' +
+      r.parts.map((p) => '<i style="width:' + (p.kwh / totalKwh * 100).toFixed(2) + '%;background:' +
+        (['#8fd0a8', '#f2c14e', '#e8897c'][p.tier - 1]) + '"></i>').join('') + '</div>';
+
+    let nextTip = '';
+    if (r.usage <= bounds[0]) {
+      const gap = bounds[0] - r.usage;
+      nextTip = '<div class="tip"><span class="tip-ico">📉</span><div><b>' + tierNames[1] + '까지 ' + gap + 'kWh 남았어요.</b> 지금은 1kWh당 약 ' +
+        Math.round((ELE.rates[0] + ELE.climate + ELE.fuel) * 1.137) + '원. 1kWh를 줄이면 그만큼 아낍니다.</div></div>';
+      if (gap <= 20) {
+        nextTip += '<div class="tip"><span class="tip-ico">⚠️</span><div><b>' + (bounds[0] + 1) + 'kWh를 넘으면 기본요금이 910원→1,600원</b>으로 바뀝니다. 남은 며칠은 대기전력을 꺼 두세요.</div></div>';
+      }
+    } else if (r.usage <= bounds[1]) {
+      const gap = bounds[1] - r.usage;
+      nextTip = '<div class="tip"><span class="tip-ico">📉</span><div><b>' + tierNames[2] + '까지 ' + gap + 'kWh.</b> 지금은 1kWh당 약 ' +
+        Math.round((ELE.rates[1] + ELE.climate + ELE.fuel) * 1.137) + '원.</div></div>';
+      if (gap <= 30) {
+        nextTip += '<div class="tip"><span class="tip-ico">⚠️</span><div><b>' + (bounds[1] + 1) + 'kWh를 넘으면 기본요금이 1,600원→7,300원</b>으로 바뀝니다. 1kWh 때문에 약 6,780원이 더 붙어요. 이번 달은 ' + bounds[1] + 'kWh에서 멈추는 게 이득입니다.</div></div>';
+      }
+    } else {
+      nextTip = '<div class="tip"><span class="tip-ico">🔥</span><div><b>이미 ' + tierNames[2] + '입니다.</b> 1kWh당 약 ' +
+        Math.round((ELE.rates[2] + ELE.climate + ELE.fuel) * 1.137) + '원이라, 지금 10kWh를 줄이면 약 ' + won(10 * (ELE.rates[2] + ELE.climate + ELE.fuel) * 1.137) + '이 아껴져요.</div></div>';
+    }
+    if (r.isSuper) {
+      nextTip += '<div class="tip"><span class="tip-ico">🚨</span><div><b>1,000kWh 초과분은 736.2원/kWh</b> — 이번 달 초과분 ' + Math.round(r.usage - 1000) + 'kWh에 약 ' + won(r.superAmt) + '이 붙었습니다.</div></div>';
+    }
+
+    let compare = '';
+    if (prevUsage > 0) {
+      const diff = r.usage - prevUsage;
+      const prevBill = eleBill(prevUsage, season).total;
+      const money = r.total - prevBill;
+      compare = '<div class="tip"><span class="tip-ico">' + (money >= 0 ? '↗' : '↘') + '</span><div><b>지난달 대비 ' + (money >= 0 ? '+' : '−') + won(Math.abs(money)) +
+        '</b> — 사용량 ' + (diff >= 0 ? '+' : '−') + Math.abs(diff) + 'kWh (' + prevUsage + ' → ' + r.usage + 'kWh), 지난달 예상 ' + won(prevBill) + '</div></div>';
+    }
+
+    return '' +
+      '<div class="calc-result">' +
+        '<span class="r-label">이번 달 예상 전기요금 (주택용 저압)</span>' +
+        '<span class="r-main">' + won(r.total) + '</span>' +
+        '<span class="r-sub">' + tierNames[r.tierIdx] + ' · 기본요금 ' + won(r.baseFee) + ' 포함 · 부가세·기금 포함 금액</span>' +
+        '<div class="r-chips"><span>사용량 ' + r.usage + 'kWh</span><span>' + (r.isSuper ? '슈퍼유저 구간 포함' : '슈퍼유저 아님') + '</span></div>' +
+      '</div>' +
+      '<div class="m-h" style="margin-top:4px">구간별 사용</div>' +
+      bar +
+      '<div class="tier-legend">' +
+        '<span><i style="background:#8fd0a8"></i>1단계 ' + (r.parts[0] ? r.parts[0].kwh : 0) + 'kWh</span>' +
+        '<span><i style="background:#f2c14e"></i>2단계 ' + (r.parts[1] ? r.parts[1].kwh : 0) + 'kWh</span>' +
+        '<span><i style="background:#e8897c"></i>3단계 ' + (r.parts[2] ? r.parts[2].kwh : 0) + 'kWh</span>' +
+      '</div>' +
+      '<dl class="breakdown">' +
+        '<div><dt>기본요금</dt><dd>' + won(r.baseFee) + '</dd></div>' +
+        '<div><dt>전력량요금 (구간 합산)</dt><dd>' + won(r.energy) + '</dd></div>' +
+        '<div><dt>기후환경요금 (9.0원/kWh)</dt><dd>' + won(r.climate) + '</dd></div>' +
+        '<div><dt>연료비조정요금 (+5.0원/kWh)</dt><dd>' + won(r.fuel) + '</dd></div>' +
+        '<div class="total"><dt>전기요금계</dt><dd>' + won(r.energyTotal) + '</dd></div>' +
+        '<div><dt>부가가치세 10%</dt><dd>+' + won(r.vat) + '</dd></div>' +
+        '<div><dt>전력산업기반기금 2.7%</dt><dd>+' + won(r.fund) + '</dd></div>' +
+        '<div class="total"><dt>청구 예상액</dt><dd>' + won(r.total) + '</dd></div>' +
+      '</dl>' +
+      '<div class="tips">' + nextTip + compare +
+        '<div class="tip"><span class="tip-ico">🧥</span><div><b>난방비 팁</b> — 실내 1℃ 낮추면 난방 에너지가 약 7% 줄고, 보일러는 껐다 켜기보다 외출 모드로 유지하는 편이 유리합니다. 창문 문풍지·뽁뽁이는 가장 싼 단열재예요.</div></div>' +
+      '</div>' +
+      '<button class="m-guide-cta" type="button" data-item="guide-winter-electricity-heating">전기요금 구조와 절약 7가지 읽기 →</button>';
+  }
+
+  /* ======================= 4. 숨은 돈 체크리스트 ======================= */
+  const CHECK = [
+    {
+      id: 'hometax', title: '홈택스 연말정산 미리보기 확인',
+      desc: '올해 카드 사용액과 예상 세액을 먼저 봅니다. 12-18까지 운영.',
+      amount: '환급액 확인', link: 'https://www.hometax.go.kr'
+    },
+    {
+      id: 'pension', title: '연금저축·IRP 900만원 한도 채우기',
+      desc: '12-31까지 넣은 금액만 인정. 총급여 5,500만 이하 16.5%(지방세 포함).',
+      amount: '최대 148만 5,000원', tool: 'yearend'
+    },
+    {
+      id: 'gohyang', title: '고향사랑기부 10만원',
+      desc: '10만원까지 100% 공제 + 답례품 3만원. 12-31 밤 11:30 결제 마감.',
+      amount: '+3만원', link: 'https://www.ilovegohyang.go.kr'
+    },
+    {
+      id: 'rent', title: '월세 세액공제 — 주소 두 개 맞추기',
+      desc: '임대차계약서 주소와 전입신고 주소가 같아야 합니다. 총급여 8천만 이하.',
+      amount: '최대 170만원', link: 'https://www.gov.kr'
+    },
+    {
+      id: 'housing', title: '주택청약저축 300만원 납입',
+      desc: '무주택 세대주, 연 300만원의 40% 소득공제(최대 120만원).',
+      amount: '최대 120만원'
+    },
+    {
+      id: 'nhis', title: '건강보험 본인부담상한액 환급금',
+      desc: '병원비를 많이 낸 해에는 초과분을 돌려받을 수 있습니다.',
+      amount: '초과분 전액', link: 'https://www.nhis.or.kr'
+    },
+    {
+      id: 'insurance', title: '숨은 보험금 찾기',
+      desc: '만기·사고 보험금을 청구하지 않아 잠든 돈을 조회합니다.',
+      amount: '건당 수십만원', link: 'https://cont.insure.or.kr'
+    },
+    {
+      id: 'finance', title: '숨은 금융자산(휴면예금) 조회',
+      desc: '잊고 있던 예금·펀드 잔액을 한 번에 확인합니다.',
+      amount: '잔액 전액', link: 'https://www.fine.fss.or.kr'
+    },
+    {
+      id: 'cardpoint', title: '카드 포인트 현금화',
+      desc: '여러 카드의 포인트를 한 번에 계좌로 받을 수 있습니다.',
+      amount: '보유 포인트', link: 'https://www.cardpoint.or.kr'
+    },
+    {
+      id: 'telecom', title: '통신비 미환급금·소액결제 확인',
+      desc: '해지한 회선의 잔액, 모르는 소액결제가 있는지 확인합니다.',
+      amount: '잔액·오결제', link: ''
+    }
+  ];
+
+  function checkKey() { return 'fy_check_' + new Date().getFullYear(); }
+
+  function renderChecklist(ctx) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(checkKey()) || '{}') || {}; } catch (_) { saved = {}; }
+
+    const wrap = h('<div class="calc-form"></div>');
+    const prog = h(
+      '<div class="check-progress">' +
+        '<div class="cp-top"><span>오늘 챙긴 항목</span><em><span id="fy-cp-n">0</span> / ' + CHECK.length + '</em></div>' +
+        '<div class="cp-bar"><i id="fy-cp-bar"></i></div>' +
+      '</div>'
+    );
+    wrap.appendChild(prog);
+
+    const list = h('<div class="check-list"></div>');
+    CHECK.forEach((c) => {
+      const item = document.createElement('label');
+      item.className = 'check-item';
+      item.innerHTML =
+        '<input type="checkbox" data-check="' + c.id + '"' + (saved[c.id] ? ' checked' : '') + '>' +
+        '<span class="ci-text"><strong>' + c.title + ' <span style="color:#8a6410;font-size:10.5px">' + c.amount + '</span></strong>' +
+        '<p>' + c.desc + '</p>' +
+        (c.link ? '<a href="' + c.link + '" target="_blank" rel="noopener">바로가기 ↗</a>' : '') + '</span>';
+      list.appendChild(item);
+    });
+    wrap.appendChild(list);
+
+    const summary = h('<div class="check-summary" id="fy-check-summary"></div>');
+    wrap.appendChild(summary);
+    wrap.appendChild(h('<p class="calc-foot">진행률은 이 기기에만 저장됩니다. 체크한 항목은 다음에 열어도 유지됩니다.</p>'));
+
+    ctx.body.appendChild(wrap);
+
+    function update() {
+      const boxes = Array.from(wrap.querySelectorAll('[data-check]'));
+      const done = boxes.filter((b) => b.checked).length;
+      const state = {};
+      boxes.forEach((b) => { state[b.dataset.check] = b.checked; });
+      try { localStorage.setItem(checkKey(), JSON.stringify(state)); } catch (_) {}
+      document.getElementById('fy-cp-n').textContent = done;
+      document.getElementById('fy-cp-bar').style.width = (done / CHECK.length * 100) + '%';
+      const left = CHECK.filter((c) => !state[c.id]);
+      summary.innerHTML = done === CHECK.length
+        ? '<strong>10개 전부 확인했어요 🎉</strong><p>12월 31일 전에 결제가 필요한 항목(연금저축·고향사랑)만 마지막에 한 번 더 확인하세요.</p>'
+        : '<strong>아직 ' + left.length + '개 남았어요</strong><p>바로 할 수 있는 것부터: ' +
+          left.slice(0, 3).map((c) => c.title).join(' · ') + '</p>';
+    }
+    wrap.addEventListener('change', update);
+    update();
+  }
+
+  /* ============================== 라우터 ============================== */
+  function render(id, ctx) {
+    clear(ctx.body);
+    clear(ctx.foot);
+    if (id === 'tarot') renderTarot(ctx);
+    else if (id === 'yearend') renderYearend(ctx);
+    else if (id === 'electric') renderElectric(ctx);
+    else if (id === 'checklist') renderChecklist(ctx);
+    else ctx.body.textContent = '준비 중인 도구입니다.';
+  }
+
+  window.PickyeonTools = { render: render };
+})();
