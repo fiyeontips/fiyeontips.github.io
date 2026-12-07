@@ -603,11 +603,10 @@ main { padding-bottom: 40px; }
 
 @media (min-width: 900px) {
   .solutions { margin-top: 30px; }
-  .sol-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: stretch; }
-  .sol-card { display: flex; flex-direction: column; height: 100%; padding: 16px 15px 13px; }
+  .sol-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; align-items: start; }
+  .sol-card { display: flex; flex-direction: column; padding: 16px 15px 13px; }
   .sol-card h3 { font-size: 14.5px; }
   .sol-checks { display: flex; flex-direction: column; }
-  .sol-card .sol-foot { margin-top: auto; }
   .sol-card .sol-tip { font-size: 10.5px; }
 }
 
