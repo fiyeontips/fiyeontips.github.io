@@ -601,6 +601,16 @@ main { padding-bottom: 40px; }
   .sol-checks { display: grid; grid-template-columns: 1fr 1fr; }
 }
 
+@media (min-width: 900px) {
+  .solutions { margin-top: 30px; }
+  .sol-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: stretch; }
+  .sol-card { display: flex; flex-direction: column; height: 100%; padding: 16px 15px 13px; }
+  .sol-card h3 { font-size: 14.5px; }
+  .sol-checks { display: flex; flex-direction: column; }
+  .sol-card .sol-foot { margin-top: auto; }
+  .sol-card .sol-tip { font-size: 10.5px; }
+}
+
 /* ============================ 도표 (SVG) ============================ */
 .diagram {
   margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
