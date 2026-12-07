@@ -11,6 +11,7 @@
     categories: [],
     items: [],
     solutions: [],
+    solutionsLoaded: false,
     solChecks: {},
     solQuery: '',
     site: null,
@@ -110,21 +111,38 @@
     state.categories = (cats.categories || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
     state.items = items.items || [];
     state.site = site;
-    await loadSolutions(bust);
+    // 해결책 보드는 기다리지 않습니다 — 이 파일이 느리거나 없어도 목록·도구는 바로 뜨게.
+    loadSolutions(bust).then(afterSolutionsLoad, afterSolutionsLoad);
+  }
+
+  function afterSolutionsLoad() {
+    if (!document.getElementById('solList')) return;
+    renderSolutions();
+    initSolutions();
+    if (/^#solutions/.test(location.hash)) setTimeout(scrollToSolutionHash, 60);
   }
 
   // 해결책 보드는 별도 파일입니다. 이 파일이 없거나 깨져도 목록·도구는 그대로 뜨게 합니다.
   async function loadSolutions(bust) {
     state.solChecks = loadSolChecks();
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
     try {
-      const r = await fetch('data/solutions.json' + bust, { cache: 'no-cache' });
+      const opt = { cache: 'no-cache' };
+      if (ctrl) opt.signal = ctrl.signal;
+      const r = await fetch('data/solutions.json' + bust, opt);
       if (!r.ok) throw new Error('solutions.json ' + r.status);
       const data = await r.json();
       state.solutions = Array.isArray(data.items) ? data.items : [];
+      state.solutionsError = false;
     } catch (err) {
       state.solutions = [];
+      state.solutionsError = true;
       console.warn('[solutions] load failed', err);
+    } finally {
+      if (timer) clearTimeout(timer);
     }
+    state.solutionsLoaded = true;
   }
 
   /* --------------------------- 계산/필터 --------------------------- */
@@ -596,14 +614,24 @@
   function renderSolutions() {
     const listEl = $('#solList');
     if (!listEl) return;
+    if (!state.solutionsLoaded) {
+      listEl.innerHTML = '';
+      renderSolTopics([]);
+      const n0 = $('#solHidden');
+      if (n0) n0.hidden = true;
+      return;
+    }
     const all = solSorted().filter(function (s) { return !solStatus(s).hidden; });
     const q = state.solQuery.trim().toLowerCase();
     const list = all.filter(function (s) { return solMatches(s, q); });
     renderSolTopics(all);
 
     if (!all.length) {
-      listEl.innerHTML = '<div class="empty"><strong>해결책 보드를 준비 중입니다</strong>' +
-        '<p>새 글의 공식 바로가기·1분 체크리스트가 여기에 쌓입니다.</p></div>';
+      listEl.innerHTML = state.solutionsError
+        ? '<div class="empty"><strong>해결책을 불러오지 못했어요</strong>' +
+          '<p>잠시 뒤 새로고침해 주세요. 아래 목록과 도구는 그대로 쓸 수 있습니다.</p></div>'
+        : '<div class="empty"><strong>해결책 보드를 준비 중입니다</strong>' +
+          '<p>새 글의 공식 바로가기·1분 체크리스트가 여기에 쌓입니다.</p></div>';
     } else if (!list.length) {
       listEl.innerHTML = '<div class="empty"><strong>‘' + esc(state.solQuery.trim()) + '’ 주제가 아직 없어요</strong>' +
         '<p>다른 말로 찾아보거나, 아래 목록에서 오늘 확인한 특가·가이드를 보세요.</p></div>';
