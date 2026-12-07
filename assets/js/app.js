@@ -125,12 +125,8 @@
   // 해결책 보드는 별도 파일입니다. 이 파일이 없거나 깨져도 목록·도구는 그대로 뜨게 합니다.
   async function loadSolutions(bust) {
     state.solChecks = loadSolChecks();
-    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
     try {
-      const opt = { cache: 'no-cache' };
-      if (ctrl) opt.signal = ctrl.signal;
-      const r = await fetch('data/solutions.json' + bust, opt);
+      const r = await fetch('data/solutions.json' + bust, { cache: 'no-cache' });
       if (!r.ok) throw new Error('solutions.json ' + r.status);
       const data = await r.json();
       state.solutions = Array.isArray(data.items) ? data.items : [];
@@ -139,8 +135,6 @@
       state.solutions = [];
       state.solutionsError = true;
       console.warn('[solutions] load failed', err);
-    } finally {
-      if (timer) clearTimeout(timer);
     }
     state.solutionsLoaded = true;
   }
@@ -615,7 +609,7 @@
     const listEl = $('#solList');
     if (!listEl) return;
     if (!state.solutionsLoaded) {
-      listEl.innerHTML = '';
+      listEl.innerHTML = '<p class="sol-loading">해결책을 불러오는 중…</p>';
       renderSolTopics([]);
       const n0 = $('#solHidden');
       if (n0) n0.hidden = true;
