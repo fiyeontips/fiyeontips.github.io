@@ -681,7 +681,7 @@
     if (hash === '#solutions') {
       const sec = $('#solutions');
       if (sec) {
-        const y = sec.getBoundingClientRect().top + window.pageYOffset - 96;
+        const y = sec.getBoundingClientRect().top + window.pageYOffset - 120;
         window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
       }
       return;
