@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>필연 오늘득템 — 특가·0원 체험단·경품퀴즈 정답·연말정산 계산기</title>
-<meta name="description" content="매일 직접 확인한 특가·0원 체험단·경품 퀴즈 정답·생활 재테크 가이드를 한 화면에. 2026 연말정산 환급액 30초 계산기, 한전 전기요금 누진 계산기, 숨은 돈 체크리스트, 오늘의 금전운 타로까지 무료로.">
+<meta name="description" content="매일 직접 확인한 특가·0원 체험단·경품 퀴즈 정답·생활 재테크 가이드를 한 화면에. 글 주제별 1분 해결책 보드와 2026 연말정산 환급액 30초 계산기, 한전 전기요금 누진 계산기, 숨은 돈 체크리스트, 오늘의 금전운 타로까지 무료로.">
 <meta name="author" content="필연 | 1분 생활재테크">
 <meta name="theme-color" content="#0B1A3A">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="필연 오늘득템">
 <meta property="og:title" content="필연 오늘득템 — 오늘 바로 챙길 것만 모았습니다">
-<meta property="og:description" content="특가·0원 체험단·경품 퀴즈 정답·재테크 가이드 + 연말정산·전기요금 계산기. 매일 확인한 것만 올려요.">
+<meta property="og:description" content="특가·0원 체험단·경품 퀴즈 정답·재테크 가이드 + 글 주제별 1분 해결책·연말정산·전기요금 계산기. 매일 확인한 것만 올려요.">
 <meta property="og:url" content="https://fiyeontips.github.io/">
 <meta property="og:image" content="https://fiyeontips.github.io/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="필연 오늘득템 — 오늘 바로 챙길 것만">
-<meta name="twitter:description" content="특가·0원 체험단·경품 퀴즈 정답·재테크 가이드 + 연말정산·전기요금 계산기.">
+<meta name="twitter:description" content="특가·0원 체험단·경품 퀴즈 정답·재테크 가이드 + 글 주제별 1분 해결책·연말정산·전기요금 계산기.">
 <meta name="twitter:image" content="https://fiyeontips.github.io/assets/img/og.png">
 <meta name="twitter:site" content="@fiyeon_tips">
 
@@ -32,7 +32,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261206i">
+<link rel="stylesheet" href="assets/css/style.css?v=20261207a">
 
 <script type="application/ld+json">
 {
@@ -118,6 +118,20 @@
     <div class="tool-grid" id="toolGrid"></div>
   </section>
 
+  <section class="solutions" id="solutions" aria-labelledby="solutionsTitle">
+    <div class="section-head">
+      <h2 id="solutionsTitle"><span aria-hidden="true">📌</span> 글에서 본 그 주제, 1분 해결책</h2>
+      <p id="solutionsDesc">방금 읽은 글과 같은 주제를 고르면 공식 바로가기·체크리스트·관련 특가가 한 번에 나옵니다.</p>
+    </div>
+    <label class="sol-search">
+      <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="solQ" type="search" inputmode="search" autocomplete="off" placeholder="글 주제로 찾기 (예: 자동차세, 유플투쁠)" aria-label="해결책 주제 검색">
+    </label>
+    <div class="sol-topics" id="solTopics" aria-label="주제 바로가기"></div>
+    <div class="sol-list" id="solList" aria-live="polite"></div>
+    <p class="sol-hidden" id="solHidden" hidden></p>
+  </section>
+
   <section class="season" id="season" aria-labelledby="seasonTitle" hidden>
     <div class="section-head">
       <h2 id="seasonTitle"><span aria-hidden="true">🔥</span> <span id="seasonTitleText">지금 많이 찾는 시즌 TOP 3</span></h2>
@@ -159,6 +173,7 @@
       <li><strong>마감일이 지난 항목</strong>은 자동으로 내려가고, 숨긴 건수를 목록 아래에 표시합니다.</li>
       <li><strong>하트</strong>를 누르면 이 기기에 저장됩니다. 상단 하트 버튼으로 찜한 것만 모아 볼 수 있어요.</li>
       <li><strong>가격·마감·경품</strong>은 각 사이트 사정으로 바뀝니다. 신청 전에 카드의 ‘확인’ 날짜와 원문 안내를 함께 봐 주세요.</li>
+      <li><strong>글에서 링크를 타고 오셨다면</strong> ‘1분 해결책’에서 그 주제의 공식 바로가기와 체크리스트를 바로 볼 수 있습니다.</li>
     </ul>
   </section>
 </main>
@@ -208,7 +223,7 @@
   <p style="padding:16px;text-align:center">이 페이지는 목록과 계산기를 자바스크립트로 그립니다. 브라우저에서 자바스크립트를 켜 주세요.</p>
 </noscript>
 
-<script src="assets/js/tools.js?v=20261206i" defer></script>
-<script src="assets/js/app.js?v=20261206i" defer></script>
+<script src="assets/js/tools.js?v=20261207a" defer></script>
+<script src="assets/js/app.js?v=20261207a" defer></script>
 </body>
 </html>

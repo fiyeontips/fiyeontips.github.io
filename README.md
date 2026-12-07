@@ -30,6 +30,7 @@ data/
   categories.json          탭(카테고리) 정의 — essentials(생필품) 포함
   site.json                브랜드·제휴 고지·도구 메타(dealTags/dealIds)·ga4_id·시즌 TOP3·채널
   items.json               카드 목록 (이 파일만 고치면 사이트가 바뀝니다)
+  solutions.json           글 주제별 1분 해결책 (#solutions) — 항목만 추가하면 카드가 자동 생성
 ```
 
 ---
@@ -191,7 +192,58 @@ git push origin main
 
 ---
 
-## 6. 도표(diagram)·방문 통계(GA4)
+## 6. 글 주제별 1분 해결책 (data/solutions.json)
+
+블로그·티스토리·SNS 글에서 `https://fiyeontips.github.io/#solutions-<id>` 로 들어오면 그 글 주제의 카드가 바로 열립니다(카드 강조 + 체크리스트 펼침). `#solutions`만 붙이면 보드 맨 위로 이동합니다.
+
+**`data/solutions.json`의 `items` 배열에 항목 하나만 추가하면 카드가 자동으로 그려집니다.** `app.js`는 건드리지 않습니다.
+
+```json
+{
+  "id": "cartax-2gi-2026-12",
+  "sort": 20,
+  "emoji": "🚗",
+  "kicker": "세금·납부",
+  "topic": "자동차세 2기분",
+  "title": "자동차세 2기분 — 12/16~12/31",
+  "summary": "카드에 2~3줄로 보이는 요약",
+  "startDate": "2026-12-16",
+  "deadline": "2026-12-31",
+  "checkedAt": "2026-12-07",
+  "postUrl": "https://m.blog.naver.com/ilbumzzang/224504802831",
+  "postLabel": "「자동차세 2기분」 글 다시 보기",
+  "callout": { "title": "강조 제목", "text": "놓치면 손해인 한 가지" },
+  "checks": [
+    { "t": "체크 항목", "d": "왜 이걸 봐야 하는지 한 줄" }
+  ],
+  "links": [
+    { "name": "위택스 납부", "url": "https://www.wetax.go.kr", "primary": true }
+  ],
+  "deals": ["deal-homplanet-humidifier-4l"],
+  "tip": "카드 맨 아래 한 줄 메모"
+}
+```
+
+| 필드 | 필수 | 설명 |
+| --- | --- | --- |
+| `id` | ✔ | 영문 소문자·숫자·하이픈. 공유 앵커는 `#solutions-<id>` |
+| `topic` / `title` | ✔ | `topic`은 칩·검색·앵커에, `title`은 카드 제목에 쓰입니다 |
+| `summary` | ✔ | 카드 요약 (2~3줄) |
+| `checks` | ✔ | `{ t, d }` 3~5개. 체크 상태는 이 기기에 저장(`fy_sol_checks_v1`)되고 `0/5` 진행률이 표시됩니다 |
+| `links` | | 공식 페이지만. `"primary": true` 하나를 두면 남색 버튼으로 나옵니다 |
+| `deals` | | `items.json`의 특가 id. 썸네일·가격·쿠팡 파트너스 대가성 문구가 자동으로 붙습니다 |
+| `opensAt` / `startDate` | | `12/8(화) 11:00 오픈`·`12/16(수)부터`처럼 배지를 자동 계산합니다 |
+| `deadline` | | `YYYY-MM-DD`. 지나면 카드가 자동으로 숨겨지고 하단에 건수가 표시됩니다. `null`이면 상시 |
+| `postUrl` / `postLabel` | | 원문 글 링크. 없으면 확인 날짜만 표시됩니다 |
+| `callout` | | `{ title, text }` — 알뜰폰 제외처럼 놓치면 손해인 한 가지 |
+| `tip` | | 카드 맨 아래 '알아두세요' 한 줄 |
+
+- 새벽 3시 자동 제작 루틴은 `items.json`과 함께 `solutions.json`의 `items`에 오늘 글 한 건(`sort` 작은 값)을 추가하면 됩니다.
+- `deadline`이 지난 카드는 자동으로 숨겨지므로 따로 지우지 않아도 됩니다.
+
+---
+
+## 7. 도표(diagram)·방문 통계(GA4)
 
 ### 도표
 가이드 본문에 `{ "t": "diagram", "id": "..." }` 를 넣으면 HTML+SVG 도표가 들어갑니다. 그림자·그라데이션 없이 얇은 선으로만 그립니다.
@@ -217,7 +269,7 @@ git push origin main
 
 ---
 
-## 7. 배포 확인 체크리스트
+## 8. 배포 확인 체크리스트
 
 ```bash
 gh api //repos/fiyeontips/fiyeontips.github.io/pages --jq '.status,.html_url'
@@ -228,7 +280,7 @@ Pages 설정이 비어 있으면 저장소 `Settings → Pages`에서 **Deploy f
 
 ---
 
-## 8. 콘텐츠 원칙
+## 9. 콘텐츠 원칙
 
 - **직접 확인한 것만** 올립니다. 가격·마감·경품은 확인 날짜를 카드에 같이 표시합니다.
 - 임의 가격·임의 링크를 만들지 않습니다.

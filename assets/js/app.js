@@ -6,9 +6,13 @@
   'use strict';
 
   const LS_FAVS = 'fy_favs_v1';
+  const LS_SOL = 'fy_sol_checks_v1';
   const state = {
     categories: [],
     items: [],
+    solutions: [],
+    solChecks: {},
+    solQuery: '',
     site: null,
     activeCat: 'all',
     query: '',
@@ -106,6 +110,21 @@
     state.categories = (cats.categories || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
     state.items = items.items || [];
     state.site = site;
+    await loadSolutions(bust);
+  }
+
+  // 해결책 보드는 별도 파일입니다. 이 파일이 없거나 깨져도 목록·도구는 그대로 뜨게 합니다.
+  async function loadSolutions(bust) {
+    state.solChecks = loadSolChecks();
+    try {
+      const r = await fetch('data/solutions.json' + bust, { cache: 'no-cache' });
+      if (!r.ok) throw new Error('solutions.json ' + r.status);
+      const data = await r.json();
+      state.solutions = Array.isArray(data.items) ? data.items : [];
+    } catch (err) {
+      state.solutions = [];
+      console.warn('[solutions] load failed', err);
+    }
   }
 
   /* --------------------------- 계산/필터 --------------------------- */
@@ -428,6 +447,257 @@
       '<button class="ds-more" type="button" data-tab="deal">특가 전체 보기 →</button>' +
       '<p class="ds-note">' + esc(AFF_NOTICE) + ' 구매 가격은 같고, 가격·재고는 확인 날짜 이후 바뀔 수 있습니다.</p>' +
     '</section>';
+  }
+
+  /* --------------------- 글 주제별 1분 해결책 (#solutions) --------------------- */
+  // data/solutions.json 만 고치면 카드가 자동으로 늘어납니다. 아래 코드는 수정하지 않아도 됩니다.
+  const WD = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function isoParts(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
+    if (!m) return null;
+    const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    return { y: y, mo: mo, d: d, wd: new Date(Date.UTC(y, mo - 1, d)).getUTCDay() };
+  }
+  function fmtMDW(s) {
+    const p = isoParts(s);
+    return p ? p.mo + '/' + p.d + '(' + WD[p.wd] + ')' : '';
+  }
+  function fmtDateTime(iso) {
+    const p = isoParts(iso);
+    if (!p) return '';
+    const t = /T(\d{2}):(\d{2})/.exec(String(iso));
+    return fmtMDW(iso) + (t ? ' ' + Number(t[1]) + ':' + t[2] : '');
+  }
+
+  function solStatus(s) {
+    const dl = daysLeft(s.deadline);
+    if (dl !== null && dl < 0) return { hidden: true, tone: 'none', label: '' };
+    if (s.opensAt) {
+      const o = new Date(s.opensAt);
+      if (!isNaN(o.getTime()) && Date.now() < o.getTime()) {
+        return { tone: 'soon', label: fmtDateTime(s.opensAt) + ' 오픈' };
+      }
+    }
+    if (s.startDate) {
+      const sd = parseYmd(s.startDate);
+      const t0 = parseYmd(today());
+      if (sd && t0 && sd > t0) return { tone: 'soon', label: fmtMDW(s.startDate) + '부터' };
+    }
+    if (dl === null) return { tone: 'none', label: '상시' };
+    if (dl === 0) return { tone: 'urgent', label: '오늘 마감' };
+    if (dl <= 3) return { tone: 'urgent', label: 'D-' + dl + ' 마감' };
+    return { tone: 'open', label: fmtMDW(s.deadline) + '까지' };
+  }
+
+  function loadSolChecks() {
+    try {
+      const o = JSON.parse(localStorage.getItem(LS_SOL) || '{}');
+      return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+    } catch (_) { return {}; }
+  }
+  function saveSolChecks() {
+    try { localStorage.setItem(LS_SOL, JSON.stringify(state.solChecks)); } catch (_) {}
+  }
+  function solDoneSet(id) {
+    const a = state.solChecks[id];
+    return new Set(Array.isArray(a) ? a.map(Number) : []);
+  }
+
+  function solSorted() {
+    return state.solutions.slice().sort(function (a, b) {
+      return (Number(a.sort) || 100) - (Number(b.sort) || 100);
+    });
+  }
+  function solMatches(s, q) {
+    if (!q) return true;
+    const hay = [
+      s.topic, s.title, s.summary, s.kicker, s.tip, (s.tags || []).join(' '),
+      (s.checks || []).map(function (c) { return (c.t || '') + ' ' + (c.d || ''); }).join(' ')
+    ].join(' ').toLowerCase();
+    return q.split(/\s+/).filter(Boolean).every(function (w) { return hay.indexOf(w) >= 0; });
+  }
+
+  function solDealsHTML(s) {
+    const deals = (s.deals || []).map(function (id) {
+      return state.items.find(function (x) { return x.id === id; });
+    }).filter(function (d) { return d && d.url; });
+    if (!deals.length) return '';
+    return '<div class="sol-deal">' +
+      '<div class="sol-deal-head"><span class="ds-kicker">제휴</span><span>관련 특가</span></div>' +
+      deals.map(function (d) {
+        return '<a class="deal-card" href="' + esc(d.url) + '" target="_blank" rel="sponsored noopener"' +
+          ' data-affiliate="' + esc(d.id) + '" data-affiliate-name="' + esc(d.title) + '" data-affiliate-placement="solutions">' +
+          (d.thumb ? '<img class="dc-thumb" src="' + esc(d.thumb) + '" alt="" width="44" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
+          '<span class="dc-body"><span class="dc-tag">🔥 특가</span><b>' + esc(d.title) + '</b>' +
+            '<span class="dc-meta">' + esc([d.value, d.valueNote].filter(Boolean).join(' · ')) + '</span></span>' +
+          '<span class="dc-go" aria-hidden="true">보기 ↗</span>' +
+        '</a>';
+      }).join('') +
+      '<p class="sol-aff">' + esc(AFF_NOTICE) + '</p>' +
+    '</div>';
+  }
+
+  function solCardHTML(s) {
+    const st = solStatus(s);
+    if (st.hidden) return '';
+    const total = (s.checks || []).length;
+    const raw = solDoneSet(s.id);
+    const done = new Set(Array.from(raw).filter(function (i) { return i >= 0 && i < total; }));
+    const pct = total ? Math.round(done.size / total * 100) : 0;
+    const checks = (s.checks || []).map(function (c, i) {
+      return '<label class="sol-check">' +
+        '<input type="checkbox" data-sol-check="' + esc(s.id) + '" data-sol-idx="' + i + '"' + (done.has(i) ? ' checked' : '') + '>' +
+        '<span class="sc-text"><strong>' + esc(c.t) + '</strong>' +
+          (c.d ? '<small>' + esc(c.d) + '</small>' : '') + '</span>' +
+      '</label>';
+    }).join('');
+    const links = (s.links || []).filter(function (l) { return l && l.url; }).map(function (l) {
+      return '<a class="sol-link' + (l.primary ? ' is-primary' : '') + '" href="' + esc(l.url) + '" target="_blank" rel="noopener">' +
+        esc(l.name) + '</a>';
+    }).join('');
+    const checked = s.checkedAt ? s.checkedAt.slice(5).replace('-', '/') + ' 확인' : '';
+
+    return '<article class="sol-card" id="solutions-' + esc(s.id) + '" data-sol="' + esc(s.id) + '">' +
+      '<div class="sol-head">' +
+        '<span class="sol-kicker">' + esc(s.kicker || '해결책') + '</span>' +
+        '<span class="sol-status" data-tone="' + st.tone + '">' + esc(st.label) + '</span>' +
+      '</div>' +
+      '<h3>' + esc(s.title || s.topic || '') + '</h3>' +
+      (s.summary ? '<p class="sol-summary">' + esc(s.summary) + '</p>' : '') +
+      (s.callout ? '<div class="sol-callout"><strong>' + esc(s.callout.title || '') + '</strong><p>' + esc(s.callout.text || '') + '</p></div>' : '') +
+      (total ? '<details class="sol-details" data-sol-details="' + esc(s.id) + '"' + (done.size ? ' open' : '') + '>' +
+        '<summary><span class="sd-title">1분 체크리스트</span>' +
+          '<span class="sol-count" data-sol-count="' + esc(s.id) + '">' + done.size + '/' + total + '</span>' +
+          '<span class="sd-chev" aria-hidden="true">⌄</span></summary>' +
+        '<div class="sol-bar"><i data-sol-bar="' + esc(s.id) + '" style="width: ' + pct + '%"></i></div>' +
+        '<div class="sol-checks">' + checks + '</div>' +
+      '</details>' : '') +
+      (links ? '<div class="sol-links">' + links + '</div>' : '') +
+      solDealsHTML(s) +
+      (s.tip ? '<p class="sol-tip"><b>알아두세요</b> ' + esc(s.tip) + '</p>' : '') +
+      '<div class="sol-foot">' +
+        (s.postUrl ? '<a class="sol-post" href="' + esc(s.postUrl) + '" target="_blank" rel="noopener">' + esc(s.postLabel || '글 다시 보기') + ' →</a>' : '<span></span>') +
+        (checked ? '<span class="sol-checked">' + esc(checked) + '</span>' : '') +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderSolTopics(list) {
+    const nav = $('#solTopics');
+    if (!nav) return;
+    nav.innerHTML = list.map(function (s) {
+      return '<a class="sol-chip" href="#solutions-' + esc(s.id) + '">' +
+        '<span aria-hidden="true">' + esc(s.emoji || '•') + '</span>' + esc(s.topic || s.title || '') + '</a>';
+    }).join('');
+    nav.hidden = !list.length;
+  }
+
+  function renderSolutions() {
+    const listEl = $('#solList');
+    if (!listEl) return;
+    const all = solSorted().filter(function (s) { return !solStatus(s).hidden; });
+    const q = state.solQuery.trim().toLowerCase();
+    const list = all.filter(function (s) { return solMatches(s, q); });
+    renderSolTopics(all);
+
+    if (!all.length) {
+      listEl.innerHTML = '<div class="empty"><strong>해결책 보드를 준비 중입니다</strong>' +
+        '<p>새 글의 공식 바로가기·1분 체크리스트가 여기에 쌓입니다.</p></div>';
+    } else if (!list.length) {
+      listEl.innerHTML = '<div class="empty"><strong>‘' + esc(state.solQuery.trim()) + '’ 주제가 아직 없어요</strong>' +
+        '<p>다른 말로 찾아보거나, 아래 목록에서 오늘 확인한 특가·가이드를 보세요.</p></div>';
+    } else {
+      listEl.innerHTML = list.map(solCardHTML).join('');
+    }
+
+    const hiddenN = solSorted().length - all.length;
+    const note = $('#solHidden');
+    if (note) {
+      note.hidden = hiddenN <= 0;
+      note.textContent = '기간이 지난 해결책 ' + hiddenN + '건은 숨겼습니다.';
+    }
+  }
+
+  function updateSolProgress(id) {
+    const s = state.solutions.find(function (x) { return x.id === id; });
+    if (!s) return;
+    const total = (s.checks || []).length;
+    const done = solDoneSet(id);
+    let n = 0;
+    done.forEach(function (i) { if (i >= 0 && i < total) n++; });
+    const c = document.querySelector('[data-sol-count="' + CSS.escape(id) + '"]');
+    if (c) c.textContent = n + '/' + total;
+    const bar = document.querySelector('[data-sol-bar="' + CSS.escape(id) + '"]');
+    if (bar) bar.style.width = (total ? Math.round(n / total * 100) : 0) + '%';
+    const card = document.querySelector('.sol-card[data-sol="' + CSS.escape(id) + '"]');
+    if (card) card.classList.toggle('is-done', total > 0 && n === total);
+  }
+
+  function initSolutions() {
+    const list = $('#solList');
+    if (list && !list.dataset.bound) {
+      list.dataset.bound = '1';
+      list.addEventListener('change', function (e) {
+        const cb = e.target.closest('[data-sol-check]');
+        if (!cb) return;
+        const id = cb.dataset.solCheck;
+        const idx = Number(cb.dataset.solIdx);
+        const s = state.solutions.find(function (x) { return x.id === id; });
+        if (!s) return;
+        const done = solDoneSet(id);
+        if (cb.checked) done.add(idx); else done.delete(idx);
+        state.solChecks[id] = Array.from(done).sort(function (a, b) { return a - b; });
+        saveSolChecks();
+        updateSolProgress(id);
+        if ((s.checks || []).length && done.size === s.checks.length) {
+          toast('다 챙겼어요. 체크 상태는 이 기기에 저장됩니다.');
+        }
+      });
+    }
+
+    const q = $('#solQ');
+    if (q && !q.dataset.bound) {
+      q.dataset.bound = '1';
+      let timer = null;
+      q.addEventListener('input', function () {
+        state.solQuery = q.value;
+        clearTimeout(timer);
+        timer = setTimeout(renderSolutions, 110);
+      });
+    }
+
+    if (!initSolutions.hashBound) {
+      initSolutions.hashBound = true;
+      window.addEventListener('hashchange', function () {
+        if (/^#solutions/.test(location.hash)) scrollToSolutionHash();
+      });
+    }
+  }
+
+  let solHighlightTimer = null;
+  function scrollToSolutionHash() {
+    const hash = location.hash || '';
+    if (hash === '#solutions') {
+      const sec = $('#solutions');
+      if (sec) {
+        const y = sec.getBoundingClientRect().top + window.pageYOffset - 96;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+      return;
+    }
+    const m = /^#solutions-(.+)$/.exec(hash);
+    if (!m) return;
+    let id = m[1];
+    try { id = decodeURIComponent(id); } catch (_) {}
+    const el = document.querySelector('.sol-card[data-sol="' + CSS.escape(id) + '"]');
+    if (!el) return;
+    el.classList.add('is-target');
+    const det = el.querySelector('details');
+    if (det) det.open = true;
+    clearTimeout(solHighlightTimer);
+    solHighlightTimer = setTimeout(function () { el.classList.remove('is-target'); }, 4200);
+    el.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
   /* --------------------------- 도표 (HTML+SVG) --------------------------- */
@@ -838,6 +1108,8 @@
     renderNotice();
     renderTools();
     renderSeason();
+    renderSolutions();
+    initSolutions();
     renderChannels();
     renderTabs();
     renderList();
@@ -851,6 +1123,9 @@
     const hash = decodeURIComponent(location.hash.replace(/^#/, ''));
     if (hash && state.items.some((it) => it.id === hash)) {
       setTimeout(() => openItem(hash), 120);
+    } else if (/^solutions/.test(hash)) {
+      // 글에서 #solutions-<id> 로 들어오면 그 주제 카드를 바로 띄웁니다.
+      setTimeout(scrollToSolutionHash, 120);
     }
   }
 
