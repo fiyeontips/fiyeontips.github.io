@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-06",
+  "version": "2026-12-09",
   "ga4_id": "",
   "brand": {
     "name": "필연 오늘득템",
@@ -80,6 +80,9 @@
   "channels": [
     { "name": "네이버 블로그", "emoji": "📝", "url": "https://blog.naver.com/ilbumzzang" },
     { "name": "티스토리", "emoji": "📚", "url": "https://ilbumzzang.tistory.com" },
+    { "name": "유튜브 @fiyeon_tips", "emoji": "▶️", "url": "https://www.youtube.com/@fiyeon_tips" },
+    { "name": "인스타 @fiyeon_tips", "emoji": "📸", "url": "https://www.instagram.com/fiyeon_tips" },
+    { "name": "네이버 클립 @fiyeon_tips", "emoji": "🎬", "url": "https://clip.naver.com/@fiyeon_tips" },
     { "name": "스레드 @fiyeon_money", "emoji": "🧵", "url": "https://www.threads.com/@fiyeon_money" },
     { "name": "X @fiyeon_tips", "emoji": "✖️", "url": "https://x.com/fiyeon_tips" },
     { "name": "리틀리", "emoji": "🔗", "url": "https://litt.ly/ilbumzzang" }

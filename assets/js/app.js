@@ -912,6 +912,8 @@
     if (d.answer && d.answer.length) {
       parts.push('<h3 class="m-h">정답</h3>' +
         d.answer.map((a) => '<span class="m-answer">' + esc(a) + '</span>').join(''));
+    } else if (d.type === 'quiz') {
+      parts.push('<p class="m-note">정답을 아직 확인하지 못한 건입니다. 공식 이벤트 페이지에서 문제와 보기를 직접 확인한 뒤 응모해 주세요. 정답이 확인되면 이 카드에 보완합니다.</p>');
     }
     if (d.type === 'survey') {
       parts.push('<p class="m-note">정답이 없는 설문 참여형입니다. 응답 내용은 추첨과 무관하니 솔직하게 적어 주세요.</p>');

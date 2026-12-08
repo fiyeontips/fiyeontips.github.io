@@ -333,12 +333,12 @@
             '<select id="fy-child"><option value="0">없음</option><option value="1">1명</option><option value="2">2명</option><option value="3">3명 이상</option></select></div>' +
         '</div>' +
         '<div class="field-row">' +
-          moneyField('월세', 'fy-rent', '60', '월') +
+          moneyField('월세', 'fy-rent', '60', '월 · 무주택 세대주') +
           moneyField('연금저축·IRP', 'fy-pension', '300', '연 납입') +
         '</div>' +
         moneyField('고향사랑기부금', 'fy-home', '10', '연간') +
         '<div class="calc-actions"><button class="btn btn-gold" type="button" id="fy-go">바로 계산하기</button></div>' +
-        '<p class="calc-foot">2026년 귀속(2027년 1~2월 정산) 기준 간이 추정입니다. 국민연금·건강보험료는 총급여 기준으로 추정하며, 부양가족·의료비·교육비·보험료·주택자금 등 다른 공제는 반영하지 않습니다. 실제 환급액은 회사·소득·지출에 따라 달라집니다.</p>' +
+        '<p class="calc-foot">2026년 귀속(2027년 1~2월 정산) 기준 간이 추정입니다. 국민연금·건강보험료는 총급여 기준으로 추정하며, 부양가족·의료비·교육비·보험료·주택자금 등 다른 공제는 반영하지 않습니다. 월세 세액공제는 12월 31일 기준 무주택 세대의 세대주·총급여 8,000만원 이하인 경우에만 적용됩니다(세대주가 주택 관련 공제를 받지 않으면 세대원도 가능). 실제 환급액은 회사·소득·지출에 따라 달라집니다.</p>' +
       '</div>'
     );
     ctx.body.appendChild(form);
@@ -406,7 +406,13 @@
     }
     if (v.hometown < 100000) {
       const gain = hometownCredit(v.hometown + 100000) - hometownCredit(v.hometown);
-      tips.push('<div class="tip"><span class="tip-ico">🎁</span><div><b>고향사랑 10만원 채우기</b> — 지금 ' + manwon((100000 - v.hometown) / 10000) + ' 더 넣으면 세금 ' + won(gain * 1.1) + '이 줄고 답례품 3만원이 붙습니다. 30만원부터는 손해예요.</div></div>');
+      const addPhrase = v.hometown > 0
+        ? '지금 ' + manwon((100000 - v.hometown) / 10000) + ' 더 넣으면'
+        : '10만원을 넣으면';
+      tips.push('<div class="tip"><span class="tip-ico">🎁</span><div><b>고향사랑 10만원 채우기</b> — ' + addPhrase + ' 세금 ' + won(gain * 1.1) + '이 줄고 답례품 3만원이 붙습니다. 30만원부터는 손해예요.</div></div>');
+    }
+    if (v.rent > 0 && r.rent > 0) {
+      tips.push('<div class="tip"><span class="tip-ico">🏠</span><div><b>월세 공제는 무주택 세대주만</b> — 12월 31일 기준 무주택 세대의 세대주여야 하고(세대주가 주택 관련 공제를 받지 않으면 세대원도 가능), 총급여 8,000만원 이하·임대차계약서 주소와 전입신고 주소 일치가 필요합니다. 해당되지 않으면 위 월세 공제 ' + won(r.rent) + '을 빼고 보세요.</div></div>');
     }
     if (r.decision === 0) {
       tips.unshift('<div class="tip"><span class="tip-ico">⚠️</span><div><b>예상 결정세액이 0원</b> — 세액공제를 더 넣어도 돌려받을 세금이 늘지 않습니다. 연금·기부는 다른 이유가 있을 때만 넣으세요.</div></div>');
@@ -433,7 +439,7 @@
         '<div><dt>산출세액</dt><dd>' + won(r.tax) + '</dd></div>' +
         '<div><dt>근로소득세액공제</dt><dd>−' + won(r.cCredit) + '</dd></div>' +
         '<div><dt>연금계좌 세액공제 (' + (r.pensionRate * 100).toFixed(0) + '%)</dt><dd>−' + won(r.pension) + '</dd></div>' +
-        '<div><dt>월세 세액공제</dt><dd>−' + won(r.rent) + '</dd></div>' +
+        '<div><dt>월세 세액공제 (무주택 세대주 전제)</dt><dd>−' + won(r.rent) + '</dd></div>' +
         '<div><dt>고향사랑기부 세액공제</dt><dd>−' + won(r.home) + '</dd></div>' +
         '<div><dt>자녀 세액공제</dt><dd>−' + won(r.child) + '</dd></div>' +
         '<div class="total"><dt>예상 결정세액</dt><dd>' + won(r.decision) + '</dd></div>' +

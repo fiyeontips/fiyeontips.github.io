@@ -45,8 +45,11 @@ cd fiyeontips.github.io
 
 # 2) data/items.json 편집 (항목 추가·수정·마감 변경)
 
-# 3) 버전 갱신 (data/site.json의 version, data/items.json의 version)
-#    → 상단 "최근 확인" 배지와 푸터 기준일이 이 값으로 표시됩니다.
+# 3) 버전 갱신 — **세 곳을 같은 날짜로 함께 쓴다(생략 금지)**
+#    · data/site.json의 version → 헤더 "최근 확인" 배지·푸터 기준일
+#    · data/items.json(또는 solutions.json)의 version
+#    · sitemap.xml의 <lastmod> (홈 URL)
+#    확인 날짜를 실제보다 뒤에 두면 about의 "확인일을 숨기지 않는다" 약속과 어긍난다(2026-12-09 지적).
 
 # 4) push
 git add data/items.json data/site.json

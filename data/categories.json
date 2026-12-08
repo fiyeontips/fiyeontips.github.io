@@ -1,12 +1,12 @@
 {
-  "version": "2026-12-06",
+  "version": "2026-12-09",
   "comment": "카테고리 정의. items.json에 해당 cat 항목이 1건도 없으면 탭은 자동으로 숨겨집니다. 새 카테고리를 추가하려면 여기에 한 줄 넣고 items.json에 항목을 추가하면 됩니다.",
   "categories": [
     { "id": "all", "name": "전체", "emoji": "", "alwaysShow": true },
     { "id": "deal", "name": "특가", "emoji": "🔥", "desc": "오늘 확인한 핫딜" },
     { "id": "essentials", "name": "생필품", "emoji": "🧺", "desc": "생활 필수템·대용량 특가" },
     { "id": "trial", "name": "0원 체험단", "emoji": "🎁", "desc": "자부담 0원만 골라서" },
-    { "id": "quiz", "name": "경품 퀴즈", "emoji": "🎯", "desc": "정답·참여 링크까지" },
+    { "id": "quiz", "name": "경품 퀴즈", "emoji": "🎯", "desc": "정답 확인된 건은 정답까지" },
     { "id": "guide", "name": "꿀팁 가이드", "emoji": "📖", "desc": "여기서 끝까지 읽기" },
     { "id": "contest", "name": "공모전", "emoji": "🏆", "desc": "상금·작품 공모" },
     { "id": "apptech", "name": "앱테크", "emoji": "💸", "desc": "출석·걷기·퀴즈 적립" },
