@@ -171,7 +171,7 @@
       "links": [
         { "name": "고용24 이직확인서 조회", "url": "https://www.work24.go.kr", "primary": true },
         { "name": "고용보험법 시행규칙 제82조의2", "url": "https://law.go.kr/LSW/lsLinkCommonInfo.do?ancYnChk=&chrClsCd=010202&lsJoLnkSeq=1019645315" },
-        { "name": "고용노동부 서식 안내", "url": "https://www.moel.go.kr/common/downloadFile.do?bbs_id=18&bbs_seq=20260900701&file_ext=pdf&file_seq=20260901389" }
+        { "name": "이직확인서 발급요청서 서식(고용24)", "url": "https://www.work24.go.kr/cm/c/b/1100/selectBbttInfo.do?polySvcFomtId=FM00000114" }
       ],
       "deals": [],
       "tip": "이직확인서 미발급 과태료(1차 10만원·2차 20만원·3차 30만원)는 근로자가 받는 돈이 아니라 국가에 부과되는 금액입니다."
