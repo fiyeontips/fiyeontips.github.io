@@ -2645,35 +2645,70 @@
       }
     },
     {
-      "id": "quiz-kopis-satisfaction-2026",
+      "id": "quiz-sejong-official-sns-1213",
       "cat": "quiz",
-      "source": "예술경영지원센터(KOPIS)",
+      "source": "세종특별자치시",
       "tags": [
         "설문",
-        "네이버폼",
-        "직접참여"
+        "인스타",
+        "경품"
       ],
-      "title": "KOPIS 공연예술통합전산망 이용자 만족도 조사",
-      "value": "경품 추첨",
-      "valueNote": "AI·자동화 응답 무효 주의",
+      "title": "세종시 공식 SNS 만족도조사 이벤트",
+      "value": "신세계 5만원·배민 1만원·커피",
+      "valueNote": "총 125명 추첨",
       "meta": [
-        "네이버폼",
-        "12-20 마감"
+        "~12/13 마감",
+        "발표 12/17"
       ],
-      "summary": "KOPIS 이용자 만족도 조사 네이버폼입니다. 자동화·AI 응답 시 무효 처리되므로 본인이 직접 제출해야 합니다.",
-      "deadline": "2026-12-20",
+      "summary": "세종시 공식 SNS 8개 채널 중 1곳 이상 구독 후 구글폼 만족도 조사에 참여하면 추첨으로 경품을 드립니다.",
+      "deadline": "2026-12-13",
       "checkedAt": "2026-12-08",
-      "url": "https://naver.me/5t5k91eR",
+      "url": "https://forms.gle/PJBq3TCHCXspBBHZ8",
       "detail": {
         "type": "event",
         "highlights": [
-          "12-20(일) 마감. 네이버폼 설문."
+          "신세계 5만원(5명)·배민 1만원(20명)·컴포즈 아메리카노(100명)"
         ],
         "steps": [
-          "링크를 열어 설문 문항 직접 작성 후 제출"
+          "세종시 공식 인스타(@sejongstory) 등 SNS 1곳 이상 구독",
+          "구글폼에서 설문 응답 및 연락처 입력 후 제출"
         ],
         "notes": [
-          "AI 및 자동화 도구 사용 시 당첨 무효 안내가 있어 직접 참여해야 합니다."
+          "12월 13일 마감, 12월 17일 당첨 발표"
+        ]
+      }
+    },
+    {
+      "id": "quiz-gumi-yesgumi-design-1213",
+      "cat": "quiz",
+      "source": "구미시",
+      "tags": [
+        "설문",
+        "인스타",
+        "네이버폼"
+      ],
+      "title": "구미시 예스구미 디자인 선호도 조사",
+      "value": "먹깨비 5천원권 (400명)",
+      "valueNote": "선호도 조사 + 팔로우 인증",
+      "meta": [
+        "~12/13 마감",
+        "발표 12/15"
+      ],
+      "summary": "구미시 공식 인스타(@gumicityhall) 팔로우 캡처와 예스구미 디자인 선호도 설문을 제출하면 400명에게 먹깨비 5천원권을 드립니다.",
+      "deadline": "2026-12-13",
+      "checkedAt": "2026-12-08",
+      "url": "https://naver.me/GYDRZBqm",
+      "detail": {
+        "type": "event",
+        "highlights": [
+          "먹깨비 5천원권 400명 추첨"
+        ],
+        "steps": [
+          "@gumicityhall 인스타 팔로우 인증 캡처",
+          "네이버폼에서 디자인 선호도 응답 및 인증샷 제출"
+        ],
+        "notes": [
+          "네이버 로그인 필요"
         ]
       }
     }
