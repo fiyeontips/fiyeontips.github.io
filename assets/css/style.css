@@ -943,6 +943,51 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .check-summary strong { display: block; font-size: 12.5px; color: #0b6339; margin-bottom: 4px; }
 .check-summary p { font-size: 12px; line-height: 1.6; color: #1d6344; }
 
+/* 정기결제 누수 계산기 */
+.subs-intro b { color: var(--navy); }
+.sub-list { display: flex; flex-direction: column; gap: 7px; }
+.sub-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 104px auto; gap: 7px; align-items: center;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 8px 9px;
+}
+.sub-row.is-custom { grid-template-columns: minmax(0, 1fr) 92px auto auto; }
+.sub-row:has(.sub-off input:checked) { background: #fdf6f4; border-color: #f0d6cf; }
+.sub-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.sub-info .sub-name { font-size: 12px; font-weight: 800; color: var(--ink); line-height: 1.35; }
+.sub-info .sub-sample { font-size: 10px; color: var(--muted-2); }
+.sub-row:has(.sub-off input:checked) .sub-name { color: #9b4a3c; }
+.sub-name-input {
+  width: 100%; border: 0; border-bottom: 1px dashed var(--line); background: transparent;
+  font-size: 12px; font-weight: 700; color: var(--ink); padding: 2px 0; outline: none; font-family: inherit;
+}
+.sub-name-input:focus { border-bottom-color: var(--gold-deep); }
+.sub-amount input { height: 38px; font-size: 13.5px; padding: 0 24px 0 9px; text-align: right; }
+.sub-amount .input-unit { right: 8px; font-size: 10.5px; }
+.sub-off {
+  display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 700; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; cursor: pointer; background: var(--cream);
+}
+.sub-off input { width: 13px; height: 13px; accent-color: var(--red); margin: 0; }
+.sub-row:has(.sub-off input:checked) .sub-off { background: #fdecea; border-color: #f4c9c5; color: #a63b30; }
+.sub-del {
+  border: 0; background: none; color: var(--muted-2); font-size: 12px; cursor: pointer; padding: 2px 1px; line-height: 1;
+}
+.sub-del:hover { color: var(--red); }
+.btn[disabled] { opacity: .45; cursor: default; }
+.sub-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 2px; }
+.sub-stat { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; }
+.sub-stat span { display: block; font-size: 10px; font-weight: 700; color: var(--muted); }
+.sub-stat strong { display: block; margin-top: 2px; font-size: 13px; font-weight: 900; color: var(--navy); letter-spacing: -0.04em; }
+.sub-stat.leak strong { color: #b23a2c; }
+.calc-empty { background: var(--paper); border: 1px dashed var(--line); border-radius: 12px; padding: 14px 13px; }
+.calc-empty strong { display: block; font-size: 12.5px; color: var(--navy); margin-bottom: 4px; }
+.calc-empty p { font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+@media (max-width: 359px) {
+  .sub-row { grid-template-columns: minmax(0, 1fr) 84px auto; }
+  .sub-row.is-custom { grid-template-columns: minmax(0, 1fr) 72px auto auto; }
+  .sub-stats { grid-template-columns: 1fr 1fr; }
+}
+
 /* 토스트 */
 .toast {
   position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%) translateY(8px);
@@ -955,7 +1000,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 /* ============================ 반응형 ============================ */
 @media (min-width: 560px) {
   .cards { grid-template-columns: repeat(2, 1fr); }
-  .tool-grid { grid-template-columns: repeat(4, 1fr); }
+  .tool-grid { grid-template-columns: repeat(3, 1fr); }
   .tool-card { min-height: 132px; }
   .hero h1 { font-size: 26px; }
   .season-list { display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -985,11 +1030,17 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   .tool-card { min-height: 142px; padding: 16px; }
   .tool-card h3 { font-size: 14.5px; }
   .tool-card p { font-size: 11.5px; }
+  .tool-grid { grid-template-columns: repeat(5, 1fr); gap: 9px; }
   .modal-panel { max-width: 660px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+/* 도구 카드가 홀수 개(5종)일 때 2열 마지막 카드는 한 줄 전체로 */
+@media (max-width: 559px) {
+  .tool-grid > .tool-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 /* 아주 좁은 화면(360 이하) 보정 */

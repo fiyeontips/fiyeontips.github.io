@@ -1,6 +1,6 @@
 /* ==========================================================================
    필연 오늘득템 — tools.js
-   무료 도구 4종: 금전운 타로 / 연말정산 / 전기·난방비 / 숨은 돈 체크리스트
+   무료 도구 5종: 금전운 타로 / 연말정산 / 전기·난방비 / 정기결제 누수 / 숨은 돈 체크리스트
    ========================================================================== */
 (function () {
   'use strict';
@@ -50,7 +50,7 @@
       money: '큰 지출보다 매달 새는 작은 결제가 발목을 잡는 날입니다. 정기결제를 한 번 훑어보세요.',
       tip: '지난달 정기결제 목록에서 안 쓴 것 1개를 해지하세요.',
       item: '손수건', number: 2, color: '하늘색',
-      action: { type: 'tab', id: 'guide', label: '체험단 0원 기준 확인하기' }
+      action: { type: 'tool', id: 'subs', label: '안 쓰는 구독 누수 계산하기' }
     },
     {
       id: 6, emoji: '🔥', name: '불꽃 예산', key: '충동 경계',
@@ -85,7 +85,7 @@
       money: '쓰지 않는 구독은 매달 조용히 빠져나갑니다. 오늘 거울처럼 한 번 비춰 보세요.',
       tip: '휴대폰 결제 내역에서 정기결제만 모아 보세요.',
       item: '무선이어폰', number: 11, color: '회색',
-      action: { type: 'tool', id: 'checklist', label: '숨은 돈 10개 점검하기' }
+      action: { type: 'tool', id: 'subs', label: '정기결제 연 누적 계산하기' }
     },
     {
       id: 11, emoji: '🧺', name: '빈 바구니', key: '비우기',
@@ -698,6 +698,7 @@
 
     const summary = h('<div class="check-summary" id="fy-check-summary"></div>');
     wrap.appendChild(summary);
+    wrap.appendChild(h('<button class="m-guide-cta" type="button" data-tool="subs">안 쓰는 구독, 1년에 얼마 새는지 계산하기 →</button>'));
     wrap.appendChild(h('<p class="calc-foot">진행률은 이 기기에만 저장됩니다. 체크한 항목은 다음에 열어도 유지됩니다.</p>'));
 
     ctx.body.appendChild(wrap);
@@ -723,6 +724,227 @@
     update();
   }
 
+  /* ====================== 5. 정기결제 연간 누적 계산기 ====================== */
+  const SUBS_PRESETS = [
+    { id: 'subs-ott', name: 'OTT (넷플릭스·티빙·웨이브)', sample: 17000 },
+    { id: 'subs-music', name: '음악 (멜론·스포티파이)', sample: 10900 },
+    { id: 'subs-member', name: '멤버십 (쿠팡 와우·네이버플러스)', sample: 7890 },
+    { id: 'subs-cloud', name: '클라우드 (iCloud·구글 원)', sample: 3300 },
+    { id: 'subs-app', name: '앱 구독 (유튜브 프리미엄 등)', sample: 14900 }
+  ];
+  const SUBS_KEY = 'fy_subs_v1';
+  const SUBS_MAX = 8;
+  const COFFEE = 4500;
+
+  function subsLoad() {
+    try {
+      const v = JSON.parse(localStorage.getItem(SUBS_KEY) || '{}');
+      return (v && typeof v === 'object') ? v : {};
+    } catch (_) { return {}; }
+  }
+  function subsSave(rows) {
+    try {
+      const out = {};
+      rows.forEach((r) => {
+        if (r.custom && !r.name && !r.amount) return;
+        out[r.id] = { name: r.name, amount: r.amount, unused: !!r.unused, custom: !!r.custom };
+      });
+      localStorage.setItem(SUBS_KEY, JSON.stringify(out));
+    } catch (_) {}
+  }
+  function subAmt(n) { return Math.round(n).toLocaleString('ko-KR'); }
+
+  function renderSubs(ctx) {
+    const saved = subsLoad();
+    const rows = SUBS_PRESETS.map((p) => {
+      const s = saved[p.id] || {};
+      return { id: p.id, name: p.name, sample: p.sample, amount: Math.max(0, Number(s.amount) || 0), unused: !!s.unused, custom: false };
+    });
+    Object.keys(saved).forEach((k) => {
+      const s = saved[k];
+      if (s && s.custom && rows.length < SUBS_MAX) {
+        rows.push({ id: k, name: String(s.name || ''), sample: 0, amount: Math.max(0, Number(s.amount) || 0), unused: !!s.unused, custom: true });
+      }
+    });
+    let seq = 0;
+    let sent = false;
+
+    ctx.body.appendChild(h(
+      '<p class="tarot-intro subs-intro">매달 자동결제되는 구독을 한 줄에 하나씩 적고, 지난 한 달 동안 <b>한 번도 안 쓴 것</b>에 ‘안 씀’을 체크하세요. 월 합계·1년 누적·해지하면 남는 돈이 바로 나옵니다.</p>'
+    ));
+
+    const list = h('<div class="sub-list" role="group" aria-label="정기결제 목록"></div>');
+    ctx.body.appendChild(list);
+
+    const actions = h(
+      '<div class="calc-actions sub-actions">' +
+        '<button class="btn btn-ghost" type="button" id="fy-sub-add">＋ 구독 추가</button>' +
+        '<button class="btn btn-gold" type="button" id="fy-sub-sample">예시 금액 채우기</button>' +
+      '</div>'
+    );
+    ctx.body.appendChild(actions);
+    const host = h('<div id="fy-sub-result"></div>');
+    ctx.body.appendChild(host);
+    ctx.body.appendChild(h('<p class="calc-foot">카드·휴대폰 명세서의 실제 결제액(부가세 포함)을 넣으면 가장 정확합니다. 입력값과 체크는 이 기기에만 저장되고, 다음에 열면 그대로 남아 있습니다.</p>'));
+
+    const addBtn = actions.querySelector('#fy-sub-add');
+    const sampleBtn = actions.querySelector('#fy-sub-sample');
+
+    function rowEl(r) {
+      const row = document.createElement('div');
+      row.className = 'sub-row' + (r.custom ? ' is-custom' : '');
+      row.dataset.row = r.id;
+      row.innerHTML =
+        '<div class="sub-info">' +
+          (r.custom
+            ? '<input class="sub-name-input" type="text" maxlength="24" autocomplete="off" placeholder="구독 이름 (예: 웹툰)" aria-label="구독 이름">'
+            : '<strong class="sub-name">' + r.name + '</strong><span class="sub-sample">예: ' + subAmt(r.sample) + '원</span>') +
+        '</div>' +
+        '<div class="input-wrap sub-amount"><input type="text" inputmode="numeric" autocomplete="off" placeholder="' + (r.custom ? '0' : subAmt(r.sample)) + '" aria-label="월 구독료"><span class="input-unit">원</span></div>' +
+        '<label class="sub-off"><input type="checkbox"' + (r.unused ? ' checked' : '') + '><span>안 씀</span></label>' +
+        (r.custom ? '<button class="sub-del" type="button" aria-label="이 줄 삭제">✕</button>' : '');
+
+      const amountEl = row.querySelector('.sub-amount input');
+      if (r.amount) amountEl.value = subAmt(r.amount);
+      amountEl.addEventListener('input', () => {
+        const digits = amountEl.value.replace(/[^\d]/g, '').slice(0, 9);
+        r.amount = digits ? Number(digits) : 0;
+        amountEl.value = digits ? subAmt(r.amount) : '';
+        update();
+      });
+      const offEl = row.querySelector('.sub-off input');
+      offEl.addEventListener('change', () => { r.unused = offEl.checked; update(); });
+
+      if (r.custom) {
+        const nameEl = row.querySelector('.sub-name-input');
+        nameEl.value = r.name;
+        nameEl.addEventListener('input', () => { r.name = nameEl.value.slice(0, 24); update(); });
+        row.querySelector('.sub-del').addEventListener('click', () => {
+          const i = rows.indexOf(r);
+          if (i >= 0) rows.splice(i, 1);
+          row.remove();
+          update();
+        });
+      }
+      return row;
+    }
+
+    function renderRows() {
+      clear(list);
+      rows.forEach((r) => list.appendChild(rowEl(r)));
+    }
+
+    function compute() {
+      const filled = rows.filter((r) => r.amount > 0);
+      const monthly = filled.reduce((s, r) => s + r.amount, 0);
+      const unusedRows = filled.filter((r) => r.unused);
+      const unusedMonthly = unusedRows.reduce((s, r) => s + r.amount, 0);
+      const biggest = unusedRows.slice().sort((a, b) => b.amount - a.amount)[0] || null;
+      return {
+        count: filled.length, monthly, year: monthly * 12,
+        unusedRows, unusedMonthly, leakYear: unusedMonthly * 12, biggest
+      };
+    }
+
+    function subsHTML(c) {
+      if (!c.count) {
+        return '<div class="calc-empty">' +
+          '<strong>아직 구독료를 넣지 않았어요.</strong>' +
+          '<p>한 줄만 적어도 1년 누적액이 나옵니다. ‘예시 금액 채우기’를 누르면 5개 구독 기준으로 바로 볼 수 있어요.</p>' +
+        '</div>';
+      }
+      const leak = c.leakYear;
+      const hasLeak = leak > 0;
+      const headLabel = hasLeak ? '안 쓰는 구독을 오늘 해지하면 1년에 남는 돈' : '1년 구독료 합계';
+      const headMain = won(hasLeak ? leak : c.year);
+      const headSub = hasLeak
+        ? '안 쓰는 구독 ' + c.unusedRows.length + '개에 매달 ' + won(c.unusedMonthly) + '이 자동결제로 빠지고 있습니다. 그대로 두면 3년에 ' + won(leak * 3) + '입니다.'
+        : '안 쓰는 구독에 ‘안 씀’을 체크하면 그만큼이 새는 돈으로 바뀝니다. 지난 한 달 동안 한 번도 안 연 구독이 있나요?';
+
+      const usedMonthly = c.monthly - c.unusedMonthly;
+      const barW = (n) => (c.monthly > 0 ? (n / c.monthly * 100).toFixed(2) : 0);
+      const bar =
+        '<div class="tier-bar" aria-hidden="true">' +
+          '<i style="width:' + barW(usedMonthly) + '%;background:#8fd0a8"></i>' +
+          '<i style="width:' + barW(c.unusedMonthly) + '%;background:#e8897c"></i>' +
+        '</div>' +
+        '<div class="tier-legend">' +
+          '<span><i style="background:#8fd0a8"></i>쓰는 구독 ' + won(usedMonthly) + '</span>' +
+          '<span><i style="background:#e8897c"></i>안 쓰는 구독 ' + won(c.unusedMonthly) + '</span>' +
+        '</div>';
+
+      const tips = [];
+      if (c.biggest) {
+        tips.push('<div class="tip"><span class="tip-ico">🚰</span><div><b>가장 큰 누수는 『' + (c.biggest.name || '이름 없는 구독') + '』 월 ' + won(c.biggest.amount) + '</b> — 1년 ' + won(c.biggest.amount * 12) + ', 3년 ' + won(c.biggest.amount * 36) + '입니다. 하나만 정리해도 바로 체감됩니다.</div></div>');
+        tips.push('<div class="tip"><span class="tip-ico">☕</span><div><b>1년 누수액은 커피 ' + Math.max(1, Math.round(leak / COFFEE)) + '잔 값</b>입니다(' + won(COFFEE) + ' 기준). 안 쓰는 구독을 그대로 두는 게 가장 비싼 소비예요.</div></div>');
+      } else {
+        tips.push('<div class="tip"><span class="tip-ico">🔎</span><div><b>아직 ‘안 씀’에 체크한 구독이 없습니다.</b> 지난 한 달 결제 내역과 앱 목록을 보며 ‘열지도 않은 것’부터 체크해 보세요.</div></div>');
+      }
+      tips.push('<div class="tip"><span class="tip-ico">📱</span><div><b>등록된 구독은 휴대폰에서 한 번에 보입니다.</b> 안드로이드는 Play 스토어 → 프로필 → 결제 및 정기 결제, 아이폰은 설정 → Apple 계정 → 구독에서 확인하세요. 여기 안 뜨는 건 카드로 직접 결제되는 구독이라 명세서를 같이 봐야 합니다.</div></div>');
+      tips.push('<div class="tip"><span class="tip-ico">⏳</span><div><b>무료 체험은 끝나는 날 자동으로 유료 전환됩니다.</b> 체험을 시작한 날 캘린더에 ‘해지 예정일’을 넣어 두면 새는 돈을 미리 막을 수 있어요. 연간 결제 상품이 있는 서비스는 월 결제와 총액을 한 번 비교해 보세요.</div></div>');
+
+      return '' +
+        '<div class="calc-result">' +
+          '<span class="r-label">' + headLabel + '</span>' +
+          '<span class="r-main">' + headMain + '</span>' +
+          '<span class="r-sub">' + headSub + '</span>' +
+          '<div class="r-chips"><span>월 합계 ' + won(c.monthly) + '</span><span>구독 ' + c.count + '개</span><span>안 쓰는 ' + c.unusedRows.length + '개</span></div>' +
+        '</div>' +
+        '<div class="sub-stats">' +
+          '<div class="sub-stat"><span>월 합계</span><strong>' + won(c.monthly) + '</strong></div>' +
+          '<div class="sub-stat"><span>1년 누적</span><strong>' + won(c.year) + '</strong></div>' +
+          '<div class="sub-stat leak"><span>1년 누수</span><strong>' + won(leak) + '</strong></div>' +
+        '</div>' +
+        '<div class="m-h" style="margin-top:4px">매달 나가는 돈 구성</div>' +
+        bar +
+        '<dl class="breakdown">' +
+          '<div><dt>월 구독료 합계 (' + c.count + '개)</dt><dd>' + won(c.monthly) + '</dd></div>' +
+          '<div><dt>1년 누적 (×12)</dt><dd>' + won(c.year) + '</dd></div>' +
+          '<div><dt>안 쓰는 구독 월액 (' + c.unusedRows.length + '개)</dt><dd>' + won(c.unusedMonthly) + '</dd></div>' +
+          '<div class="total"><dt>1년 누적 누수액</dt><dd>' + won(leak) + '</dd></div>' +
+          '<div><dt>5년 그대로 두면</dt><dd>' + won(leak * 5) + '</dd></div>' +
+        '</dl>' +
+        '<div class="m-h" style="margin-top:2px">새는 돈 줄이는 순서</div>' +
+        '<div class="tips">' + tips.join('') + '</div>' +
+        '<button class="m-guide-cta" type="button" data-tool="checklist">숨은 돈·환급 10개도 함께 점검하기 →</button>';
+    }
+
+    function update() {
+      subsSave(rows);
+      host.innerHTML = subsHTML(compute());
+      addBtn.disabled = rows.length >= SUBS_MAX;
+      addBtn.textContent = rows.length >= SUBS_MAX ? '구독 8개까지 넣을 수 있어요' : '＋ 구독 추가';
+      if (!sent && ctx.track && rows.some((r) => r.amount > 0)) {
+        sent = true;
+        ctx.track('tool_calculate', { action: 'subs' });
+      }
+    }
+
+    addBtn.addEventListener('click', () => {
+      if (rows.length >= SUBS_MAX) return;
+      seq += 1;
+      const r = { id: 'subs-custom-' + Date.now() + '-' + seq, name: '', sample: 0, amount: 0, unused: false, custom: true };
+      rows.push(r);
+      const el = rowEl(r);
+      list.appendChild(el);
+      const nm = el.querySelector('.sub-name-input');
+      if (nm) nm.focus();
+      update();
+    });
+
+    sampleBtn.addEventListener('click', () => {
+      SUBS_PRESETS.forEach((p) => {
+        const r = rows.find((x) => x.id === p.id);
+        if (r && !r.amount) r.amount = p.sample;
+      });
+      renderRows();
+      update();
+    });
+
+    renderRows();
+    update();
+  }
+
   /* ============================== 라우터 ============================== */
   function render(id, ctx) {
     clear(ctx.body);
@@ -730,6 +952,7 @@
     if (id === 'tarot') renderTarot(ctx);
     else if (id === 'yearend') renderYearend(ctx);
     else if (id === 'electric') renderElectric(ctx);
+    else if (id === 'subs') renderSubs(ctx);
     else if (id === 'checklist') renderChecklist(ctx);
     else ctx.body.textContent = '준비 중인 도구입니다.';
   }
