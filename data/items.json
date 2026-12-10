@@ -3414,6 +3414,455 @@
      "여러 건을 동시에 신청하면 미션 기한이 겹칠 수 있으니 3건 이내로 관리하는 걸 권합니다."
     ]
    }
+  },
+  {
+   "id": "quiz-hamyang-chicken-1210",
+   "cat": "quiz",
+   "source": "함양군",
+   "tags": [
+    "인스타",
+    "댓글",
+    "경품"
+   ],
+   "title": "함양군 치킨 기프티콘 팔로우 이벤트",
+   "value": "치킨 기프티콘 (50명)",
+   "valueNote": "팔로우+좋아요+댓글",
+   "meta": [
+    "마감일 미확인"
+   ],
+   "summary": "함양군 공식 인스타그램을 팔로우하고 게시물에 좋아요를 누른 뒤 함께 가고 싶은 친구를 태그한 댓글을 남기면 추첨으로 치킨 기프티콘을 드립니다.",
+   "deadline": null,
+   "checkedAt": "2026-12-10",
+   "url": "https://www.instagram.com/p/Dgt7PTHEyCp/",
+   "detail": {
+    "type": "event",
+    "highlights": [
+     "치킨 기프티콘 50명"
+    ],
+    "steps": [
+     "@hamyang_korea 팔로우",
+     "게시물 좋아요",
+     "친구 태그 댓글"
+    ],
+    "notes": [
+     "인스타 액션이 조건이라 직접 참여하셔야 합니다."
+    ]
+   }
+  },
+  {
+   "id": "quiz-eventworld-dec-1210",
+   "cat": "quiz",
+   "source": "이벤트월드",
+   "tags": [
+    "인스타",
+    "댓글",
+    "경품"
+   ],
+   "title": "이벤트월드 12월 게시물 댓글 이벤트",
+   "value": "BBQ 황금올리브치킨+콜라 (2명)·네이버페이 5천원 (5명)·메가커피 아메리카노 (23명)",
+   "valueNote": "팔로우+댓글",
+   "meta": [
+    "마감일 미확인"
+   ],
+   "summary": "이벤트월드 공식 인스타그램을 팔로우하고 12월 게시물에 내용과 관련된 댓글을 남기면 추첨으로 치킨·상품권·커피를 드립니다.",
+   "deadline": null,
+   "checkedAt": "2026-12-10",
+   "url": "https://www.instagram.com/p/Dgr9MNLzyrb/",
+   "detail": {
+    "type": "event",
+    "highlights": [
+     "BBQ 황금올리브치킨+콜라 2명",
+     "네이버페이 5천원 5명",
+     "메가커피 아메리카노 23명"
+    ],
+    "steps": [
+     "@eventworld_official 팔로우",
+     "12월 게시물 관련 댓글"
+    ],
+    "notes": [
+     "인스타 액션이 조건이라 직접 참여하셔야 합니다."
+    ]
+   }
+  },
+  {
+   "id": "quiz-gb-boisotv-1210",
+   "cat": "quiz",
+   "source": "경상북도 보이소TV",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "경품"
+   ],
+   "title": "경상북도 보이소TV 메가커피 댓글 이벤트",
+   "value": "메가커피 아메리카노 (200명)",
+   "valueNote": "구독+댓글",
+   "meta": [
+    "마감일 미확인"
+   ],
+   "summary": "경상북도 보이소TV 채널을 구독하고 12월 업로드 영상에 콘텐츠와 관련된 댓글을 남기면 추첨으로 메가커피 아메리카노를 드립니다.",
+   "deadline": null,
+   "checkedAt": "2026-12-10",
+   "url": "https://www.youtube.com/watch?v=dwzQXuzyRHY",
+   "detail": {
+    "type": "event",
+    "highlights": [
+     "메가커피 아메리카노 200명"
+    ],
+    "steps": [
+     "보이소TV 구독",
+     "12월 영상 관련 댓글"
+    ],
+    "notes": [
+     "공개 댓글이 조건이라 직접 참여하셔야 합니다."
+    ]
+   }
+  },
+  {
+   "id": "quiz-thermage-flx-1221",
+   "cat": "quiz",
+   "source": "써마지FLX",
+   "tags": [
+    "인스타",
+    "댓글",
+    "경품"
+   ],
+   "title": "써마지FLX 떠먹는 아박+아메리카노 이벤트",
+   "value": "투썸 떠먹는 아박+아메리카노 R (300명)",
+   "valueNote": "팔로우·좋아요+영상 댓글",
+   "meta": [
+    "12/21 마감"
+   ],
+   "summary": "써마지FLX 인스타그램을 팔로우·좋아요한 뒤 프로필 링크의 TVCF 영상을 구독·좋아요하고 감상평을 댓글로 남기면 추첨으로 투썸 디저트 세트를 드립니다.",
+   "deadline": "2026-12-21",
+   "checkedAt": "2026-12-10",
+   "url": "https://www.instagram.com/p/Dge33xESr8P/",
+   "detail": {
+    "type": "event",
+    "highlights": [
+     "투썸 떠먹는 아박+아메리카노 R 300명"
+    ],
+    "steps": [
+     "@thermageflx 팔로우·좋아요",
+     "프로필 링크 TVCF 영상 구독·좋아요",
+     "감상평 댓글"
+    ],
+    "notes": [
+     "인스타·영상 액션이 조건이라 직접 참여하셔야 합니다."
+    ]
+   }
+  },
+  {
+   "id": "quiz-goesan-snsawards-1214",
+   "cat": "quiz",
+   "source": "괴산군",
+   "tags": [
+    "인스타",
+    "투표",
+    "경품"
+   ],
+   "title": "괴산군 2026 SNS AWARDS 투표 이벤트",
+   "value": "모바일 기프티콘 5천원 (100명)",
+   "valueNote": "폼 투표+댓글+공유",
+   "meta": [
+    "12/14 23:30 마감",
+    "발표 12/21"
+   ],
+   "summary": "괴산군 네이버폼에서 가장 기억에 남는 콘텐츠에 투표하고 이벤트 게시물에 선택한 이유를 댓글로 남긴 뒤 공유하면 추첨으로 모바일 기프티콘을 드립니다.",
+   "deadline": "2026-12-14",
+   "checkedAt": "2026-12-10",
+   "url": "https://www.instagram.com/p/Dgq20nVEr6t/",
+   "detail": {
+    "type": "event",
+    "highlights": [
+     "모바일 기프티콘 5천원 100명"
+    ],
+    "steps": [
+     "네이버폼 투표",
+     "선택 이유 댓글",
+     "게시물 공유"
+    ],
+    "notes": [
+     "네이버폼 투표는 대행으로 제출 완료했고, 인스타 댓글·공유만 남았습니다."
+    ]
+   }
+  },
+  {
+   "id": "quiz-gongju-tums-1210",
+   "cat": "quiz",
+   "source": "공주시",
+   "tags": [
+    "인스타",
+    "댓글",
+    "경품"
+   ],
+   "title": "공주시 투썸 떠먹는 스초생 이벤트",
+   "value": "투썸 떠먹는 스초생+아메리카노 R (200명)",
+   "valueNote": "팔로우+댓글+캡처 폼",
+   "meta": [
+    "마감일 미확인"
+   ],
+   "summary": "공주시 인스타그램을 팔로우하고 이벤트 게시물에 올해 수고한 가족·지인을 태그한 마무리 인사 댓글을 남긴 뒤 팔로우 화면을 캡처해 구글폼으로 내면 추첨으로 투썸 세트를 드립니다.",
+   "deadline": null,
+   "checkedAt": "2026-12-10",
+   "url": "https://www.instagram.com/p/DgwAPCcj18A/",
+   "detail": {
+    "type": "event",
+    "highlights": [
+     "투썸 떠먹는 스초생+아메리카노 R 200명"
+    ],
+    "steps": [
+     "@gongjucity 팔로우",
+     "가족·지인 태그 인사 댓글",
+     "팔로우 화면 캡처",
+     "프로필 링크 구글폼 제출"
+    ],
+    "notes": [
+     "캡처 인증이 조건이라 직접 참여하셔야 합니다."
+    ]
+   }
+  },
+  {
+   "id": "quiz-baekjemuseum-quiz-1214",
+   "cat": "quiz",
+   "source": "한성백제박물관",
+   "tags": [
+    "인스타",
+    "퀴즈",
+    "경품"
+   ],
+   "title": "한성백제박물관 유물 이모티콘 퀴즈",
+   "value": "투썸플레이스 1만원권 (150명)",
+   "valueNote": "팔로우+좋아요+정답 댓글",
+   "meta": [
+    "응모 12/14까지",
+    "발표 12/17"
+   ],
+   "summary": "한성백제박물관 인스타그램을 팔로우하고 게시물에 좋아요를 누른 뒤 이모티콘 힌트의 유물 이름 4가지와 전시 기대평을 댓글로 남기면 추첨으로 투썸 상품권을 드립니다.",
+   "deadline": "2026-12-14",
+   "checkedAt": "2026-12-10",
+   "url": "https://www.instagram.com/p/Dgo2wWEmYym/",
+   "detail": {
+    "type": "event",
+    "highlights": [
+     "투썸플레이스 1만원권 150명"
+    ],
+    "steps": [
+     "@seoulbaekjemuseum 팔로우·좋아요",
+     "정답 `삼국사기·삼국유사·흑유계수호·세발토기`",
+     "전시 기대평 댓글"
+    ],
+    "notes": [
+     "목록의 2/21은 전시 종료일이고 응모는 12/14까지입니다. 인스타 액션이라 직접 참여하셔야 합니다."
+    ]
+   }
+  },
+  {
+   "id": "quiz-yongsanpark-binghagi-1210",
+   "cat": "quiz",
+   "source": "용산공원TV",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "경품"
+   ],
+   "title": "용산공원TV 용플루언서 2편 감상 이벤트",
+   "value": "네이버페이 5천원권 (20명)",
+   "valueNote": "구독+댓글+캡처 폼",
+   "meta": [
+    "마감일 미확인"
+   ],
+   "summary": "용산공원TV 채널을 구독하고 용플루언서 2편을 감상한 뒤 영상 속 장소 중 빙하기에 가장 가고 싶은 곳과 이유를 댓글로 남기고 캡처를 구글폼으로 내면 추첨으로 네이버페이를 드립니다.",
+   "deadline": null,
+   "checkedAt": "2026-12-10",
+   "url": "https://www.youtube.com/watch?v=zaIf2RiLZok",
+   "detail": {
+    "type": "event",
+    "highlights": [
+     "네이버페이 5천원권 20명"
+    ],
+    "steps": [
+     "용산공원TV 구독",
+     "용플루언서 2편 감상",
+     "빙하기 가고 싶은 곳 댓글",
+     "구독·댓글 캡처 구글폼 제출"
+    ],
+    "notes": [
+     "캡처 인증이 조건이라 직접 참여하셔야 합니다."
+    ]
+   }
+  },
+  {
+   "id": "quiz-kdca-afjimatv-1210",
+   "cat": "quiz",
+   "source": "질병관리청 아프지마TV",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "경품"
+   ],
+   "title": "질병관리청 아프지마TV 승관 ON-AIR 덕담 이벤트",
+   "value": "커피 쿠폰 (100명)",
+   "valueNote": "구독+댓글",
+   "meta": [
+    "마감일 미확인"
+   ],
+   "summary": "질병관리청 아프지마TV 채널을 구독하고 〈승관 오네요 ON-AIR〉 영상에 새해 건강 덕담 댓글을 남기면 추첨으로 커피 쿠폰을 드립니다.",
+   "deadline": null,
+   "checkedAt": "2026-12-10",
+   "url": "https://www.youtube.com/live/rwVW2w7QMDg",
+   "detail": {
+    "type": "event",
+    "highlights": [
+     "커피 쿠폰 100명"
+    ],
+    "steps": [
+     "아프지마TV 구독",
+     "승관 ON-AIR 영상에 건강 덕담 댓글"
+    ],
+    "notes": [
+     "공개 댓글이 조건이라 직접 참여하셔야 합니다."
+    ]
+   }
+  },
+  {
+   "id": "quiz-gangbuk-sns-1210",
+   "cat": "quiz",
+   "source": "강북구",
+   "tags": [
+    "웹",
+    "설문",
+    "경품"
+   ],
+   "title": "강북구 유튜브·SNS 만족도 조사 이벤트",
+   "value": "모바일 상품권 1만원권 (200명)",
+   "valueNote": "구독+설문",
+   "meta": [
+    "마감일 미확인"
+   ],
+   "summary": "강북구 유튜브·SNS 채널 중 1개 이상을 구독한 뒤 만족도 조사 설문에 응답하고 이름·연락처를 남기면 추첨으로 모바일 상품권을 드립니다.",
+   "deadline": null,
+   "checkedAt": "2026-12-10",
+   "url": "https://form.naver.com/response/CYiHuJ1pbYW",
+   "detail": {
+    "type": "event",
+    "highlights": [
+     "모바일 상품권 1만원권 200명"
+    ],
+    "steps": [
+     "강북구 유튜브·SNS 1개 구독",
+     "만족도 설문 응답",
+     "이름·연락처 제출"
+    ],
+    "notes": [
+     "구독이 조건이라 직접 참여하셔야 합니다."
+    ]
+   }
+  },
+  {
+   "id": "quiz-hoengseong-yearend-1210",
+   "cat": "quiz",
+   "source": "횡성군",
+   "tags": [
+    "유튜브",
+    "인스타",
+    "경품"
+   ],
+   "title": "횡성군 유튜브·인스타 팔로우 이벤트",
+   "value": "배달의민족 모바일 상품권 5천원권 (400명)",
+   "valueNote": "구독+팔로우 캡처",
+   "meta": [
+    "마감일 미확인"
+   ],
+   "summary": "횡성군 유튜브를 구독하고 인스타그램 @hoengseong_official을 팔로우한 두 화면을 캡처해 응모 폼으로 내면 추첨으로 배민 상품권을 드립니다.",
+   "deadline": null,
+   "checkedAt": "2026-12-10",
+   "url": "https://walla.my/v/A5TkvMoUxVM5Xzna3xax",
+   "detail": {
+    "type": "event",
+    "highlights": [
+     "배달의민족 5천원권 400명"
+    ],
+    "steps": [
+     "횡성군 유튜브 구독",
+     "@hoengseong_official 팔로우",
+     "두 화면 캡처",
+     "walla 응모 폼 제출"
+    ],
+    "notes": [
+     "캡처 인증이 조건이라 직접 참여하셔야 합니다."
+    ]
+   }
+  },
+  {
+   "id": "quiz-nowon-newyear-1216",
+   "cat": "quiz",
+   "source": "노원구(노원now)",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "경품"
+   ],
+   "title": "노원구 2027 새해 소망 댓글 이벤트",
+   "value": "커피 교환권 5,000원 (250명)",
+   "valueNote": "구독+댓글 캡처+폼",
+   "meta": [
+    "~12/16 마감",
+    "발표 12/18"
+   ],
+   "summary": "노원now 유튜브를 구독(또는 인스타 팔로우)한 화면과 유튜브 이벤트 게시물에 2027년 새해 소망을 댓글로 남긴 화면을 캡처해 구글폼으로 내면 추첨으로 커피 교환권을 드립니다.",
+   "deadline": "2026-12-16",
+   "checkedAt": "2026-12-10",
+   "url": "https://youtube.com/post/UgkxVlcjduM52a466wmAB7LvWlLdJj9PWqYV",
+   "detail": {
+    "type": "event",
+    "highlights": [
+     "커피 교환권 5천원 250명"
+    ],
+    "steps": [
+     "노원now 구독(또는 인스타 팔로우) 캡처",
+     "유튜브 이벤트 게시물에 새해 소망 댓글 캡처",
+     "구글폼(forms.gle/E2SxQx3fVRn9ekYd8) 제출"
+    ],
+    "notes": [
+     "캡처 2장이 조건이라 직접 참여하셔야 합니다."
+    ]
+   }
+  },
+  {
+   "id": "quiz-kwdi-instafollow-1213",
+   "cat": "quiz",
+   "source": "한국여성정책연구원",
+   "tags": [
+    "인스타",
+    "댓글",
+    "경품"
+   ],
+   "title": "한국여성정책연구원 인스타 팔로우 이벤트",
+   "value": "투썸플레이스 아메리카노 R (100명)",
+   "valueNote": "팔로우+댓글 캡처+폼",
+   "meta": [
+    "~12/13 마감",
+    "발표 12/18"
+   ],
+   "summary": "한국여성정책연구원 인스타그램을 팔로우하고 이벤트 게시물에 응원 댓글을 남긴 뒤 팔로우 화면과 댓글 캡처를 네이버폼으로 내면 추첨으로 투썸 아메리카노를 드립니다.",
+   "deadline": "2026-12-13",
+   "checkedAt": "2026-12-10",
+   "url": "https://www.instagram.com/p/DgtyhYDiIiu/",
+   "detail": {
+    "type": "event",
+    "highlights": [
+     "투썸 아메리카노 R 100명"
+    ],
+    "steps": [
+     "@kwdipage 팔로우",
+     "응원 댓글",
+     "팔로우·댓글 캡처",
+     "네이버폼(naver.me/F5sUMOUu, 네이버 로그인) 제출"
+    ],
+    "notes": [
+     "폼이 네이버 로그인을 요구하고 인스타 액션이 조건이라 직접 참여하셔야 합니다."
+    ]
+   }
   }
  ]
 }
