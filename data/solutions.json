@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-09",
+  "version": "2026-12-10",
   "comment": "solutions.json — '글 주제별 1분 해결책' 보드. index.html의 #solutions에 자동으로 그려집니다. 새 글을 발행하면 items 배열에 항목 하나만 추가하고 push하세요(코드 수정 불필요). id는 영문 소문자·숫자·하이픈이며 공유 앵커는 #solutions-<id> 입니다. sort는 작을수록 위, opensAt·startDate·deadline은 ISO 날짜(deadline이 지나면 카드가 자동으로 숨겨집니다). checks는 3~5개, links는 공식 페이지만, deals에는 items.json의 id를 넣으면 썸네일·가격·쿠팡 파트너스 대가성 문구가 자동으로 붙습니다.",
   "items": [
     {
@@ -361,9 +361,9 @@
       "title": "전기요금 복지할인 — 대상인데 고지서에 안 찍힐 때",
       "summary": "자격이 있어도 신청이 전기사용 계약에 연결되지 않으면 고지서에 표시되지 않습니다. 신청 이력·계약 명의·고지 방식 순서로 확인하세요.",
       "deadline": null,
-      "checkedAt": "2026-12-09",
-      "postUrl": "",
-      "postLabel": "",
+      "checkedAt": "2026-12-10",
+      "postUrl": "https://blog.naver.com/ilbumzzang/224510996586",
+      "postLabel": "「전기요금 복지할인」 글 다시 보기",
       "callout": {
         "title": "자격만으로는 자동으로 붙지 않습니다",
         "text": "한전이 자동으로 확인하는 것은 자격 단계이고, 실제 감면은 고객번호(전기사용 계약) 단위에 붙습니다. 아파트 단지 일괄계약이면 세대별 고객번호가 없어 관리사무소를 거쳐야 합니다."
