@@ -122,7 +122,7 @@ main { padding-bottom: 44px; }
 }
 .hero h1 { font-size: 27px; line-height: 1.34; letter-spacing: -0.04em; color: var(--navy); }
 .hero h1 em { color: var(--green); }
-.hero-sub { margin-top: 10px; font-size: 13px; line-height: 1.6; color: var(--muted); max-width: 34em; }
+.hero-sub { margin-top: 10px; font-size: 13px; line-height: 1.6; color: var(--muted); max-width: 34em; text-wrap: pretty; }
 .hero-stats {
   margin-top: 18px; padding-top: 15px; gap: 8px;
   border-top: 1px solid var(--green-line);
@@ -192,7 +192,7 @@ main { padding-bottom: 44px; }
 .section-head { gap: 4px; margin-bottom: 12px; }
 .section-head h2 { font-size: 19px; color: var(--navy); letter-spacing: -0.04em; }
 .section-head h2 span { font-weight: 800; }
-.section-head p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.section-head p { font-size: 12.5px; color: var(--muted); line-height: 1.5; text-wrap: pretty; }
 .section-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .section-head-row .section-head { margin-bottom: 0; }
 .sec-link {
