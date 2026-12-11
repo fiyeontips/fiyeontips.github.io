@@ -20,7 +20,9 @@ manifest.webmanifest       홈 화면 추가용
 robots.txt / sitemap.xml   검색엔진 (안내 3페이지 포함)
 404.html                   없는 주소 안내
 assets/
-  css/style.css            디자인 전체 (모바일 퍼스트) + 안내 페이지·도표·제휴 CTA
+  css/style.css            디자인 기반 (모바일 퍼스트) + 도구·모달·안내 페이지·도표·제휴 CTA
+  css/hub.css              2026-12 리뉴얼 화면 레이어 — 색·여백·히어로·혜택 카드·특가 카드
+  fiyeon-checklist-2026.pdf 무료 체크리스트 PDF (A4 2장, assets/ 에서 바로 배포)
   js/app.js                데이터 로드 · 탭/검색/찜/모달 · 관련 특가 CTA · SVG 도표 · GA4
   js/tools.js              도구 5종 (타로 · 연말정산 · 전기요금 · 정기결제 누수 · 숨은 돈)
   img/logo.png             로고 96px
@@ -32,6 +34,13 @@ data/
   items.json               카드 목록 (이 파일만 고치면 사이트가 바뀝니다)
   solutions.json           글 주제별 1분 해결책 (#solutions) — 항목만 추가하면 카드가 자동 생성
 ```
+
+### 2026-12 리뉴얼 메모
+
+- `index.html`은 `style.css` → `hub.css` 순서로 읽습니다. **화면 모양은 `hub.css`에서 고치고, 도구·모달 내부 규칙은 `style.css`에 그대로 둡니다.**
+- 상단은 히어로 → 혜택 카드(무료 PDF · 계산기 · 해결책 · 이벤트) → 특가 → 도구 → 해결책 → 시즌 → 목록 순서입니다.
+- 특가·생필품 카드는 `data/items.json`의 `cat:"deal"|"essentials"` 항목이면 자동으로 사진·할인율·가격·[보러가기]/[링크 복사] 카드로 그려집니다. `thumb`에 상품 이미지 URL을 넣으면 사진이 뜨고, 없으면 대체 타일이 나옵니다.
+- `#solutions`, `#solutions-<id>` 해시 딥링크와 `items.json`·`solutions.json` 스키마는 리뉴얼 전과 같습니다.
 
 ---
 
