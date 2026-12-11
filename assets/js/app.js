@@ -544,13 +544,35 @@
     const activeBtn = $('#tabs [data-cat="' + CSS.escape(id) + '"]');
     if (activeBtn) { try { activeBtn.focus({ preventScroll: true }); } catch (_) {} }
     scrollToList();
+    // 탭 바만 가로로 넘겨 활성 탭이 보이게 합니다(페이지 세로 스크롤은 건드리지 않음).
+    const navEl = $('#tabs');
+    if (navEl && activeBtn) {
+      const navRect = navEl.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      if (btnRect.left < navRect.left || btnRect.right > navRect.right) {
+        navEl.scrollLeft += (btnRect.left - navRect.left) - (navRect.width - btnRect.width) / 2;
+      }
+    }
   }
 
+  // 탭을 바꾼 뒤 목록으로 데려갑니다.
+  // 예전에는 '이미 목록 아래에 있을 때만' 스크롤해서, 페이지 맨 위의 혜택 카드나
+  // 특가 섹션의 [특가 전체 →]에서 탭을 바꾸면 탭만 조용히 바뀌고 화면은 그대로였습니다.
+  // (목록이 5,000px 아래라 사용자에게는 '눌러도 반응 없음'으로 보였습니다.)
   function scrollToList() {
     const head = $('.list-head');
     if (!head) return;
-    const y = head.getBoundingClientRect().top + window.pageYOffset - 130;
-    if (window.pageYOffset > y - 40) window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    const anchor = $('#tabs') || head;
+    const rect = anchor.getBoundingClientRect();
+    const headerH = ($('.site-header') || {}).offsetHeight || 96;
+    // 탭 바가 이미 화면 안(상단 고정 헤더 바로 아래)에 있으면 그대로 둡니다.
+    if (rect.top >= headerH - 4 && rect.top <= window.innerHeight * 0.55) return;
+    const delta = rect.top - headerH - 8;
+    // 두 화면 이상 떨어져 있으면 즉시 이동해 눌린 느낌이 바로 나게 합니다.
+    window.scrollTo({
+      top: Math.max(0, window.pageYOffset + delta),
+      behavior: Math.abs(delta) > window.innerHeight * 2 ? 'auto' : 'smooth'
+    });
   }
 
   /* --------------------------- 관련 특가·제휴 CTA --------------------------- */
