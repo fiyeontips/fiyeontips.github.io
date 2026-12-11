@@ -81,9 +81,9 @@
       {
         "rank": 3,
         "emoji": "🎁",
-        "title": "0원 무료 체험단",
-        "desc": "자부담 0원·전액 페이백만",
-        "action": { "type": "tab", "id": "trial" }
+        "title": "고향사랑기부 10만원",
+        "desc": "13만원으로 돌아오는 12월 마감",
+        "action": { "type": "item", "id": "guide-hometown-donation-100k" }
       }
     ]
   },

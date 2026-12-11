@@ -362,7 +362,15 @@
     });
     document.getElementById('fy-dep').addEventListener('change', debounceCalc);
     document.getElementById('fy-child').addEventListener('change', debounceCalc);
-    document.getElementById('fy-go').addEventListener('click', run);
+    document.getElementById('fy-go').addEventListener('click', function () {
+      run();
+      const grossEl = document.getElementById('fy-gross');
+      if (!grossEl.value.trim()) { grossEl.focus(); return; }
+      // 결과는 입력 폼 아래(면책 문구 다음)에 그려집니다. 버튼을 누른 사람이 바로 보이도록 이동합니다.
+      setTimeout(function () {
+        resultHost.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    });
 
     let t = null;
     let sent = false;

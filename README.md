@@ -42,6 +42,7 @@ data/
 - 특가·생필품 카드는 `data/items.json`의 `cat:"deal"|"essentials"` 항목이면 자동으로 사진·할인율·가격·[보러가기]/[링크 복사] 카드로 그려집니다. `thumb`에 상품 이미지 URL을 넣으면 사진이 뜨고, 없으면 대체 타일이 나옵니다.
 - `#solutions`, `#solutions-<id>` 해시 딥링크와 `items.json`·`solutions.json` 스키마는 리뉴얼 전과 같습니다.
 - 페이지 맨 아래(목록·사용법 아래, 푸터 위)에 **AI 도구 초대 카드**(`index.html`의 `<section class="assist" id="assist">`)가 있습니다. 피클 초대 링크(`pickle.com/i/…`), 뮤즈 초대 코드(`data-code`), 실사용 후기 링크가 들어 있고, 코드 복사는 `app.js`의 `initAssistCard()`가 맡습니다. 링크·코드를 바꿀 때는 `index.html`의 `href`·`data-code`·버튼 글자(`코드 … 복사`)를 함께 고치고, 카드 스타일은 `hub.css`의 `.assist*` 묶음에서만 손봅니다(560px 이상에서 2단). 첫 화면·목록 쪽은 건드리지 않습니다.
+- **2026-12-11 방문자 감사 수정** — ① `전체` 기본 목록은 상단 `오늘의 특가`와 겹치지 않게 `deal`·`essentials`를 빼고(검색·찜·특가 탭에서는 그대로 보입니다) `#listNote` 한 줄로 안내합니다. ② 마감일이 확인된 카드를 먼저, `deadline`이 없는 카드는 `#cards .list-divider`(마감일 미확인·상시) 아래로 모읍니다. ③ `site.json`의 `season.items[].action.type`에 `"item"`을 쓰면 시즌 카드에서 바로 그 항목 모달이 열립니다(`tool`·`tab`도 그대로). ④ 연말정산 계산기 `바로 계산하기`는 결과 영역으로 자동 스크롤합니다(`tools.js`). ⑤ 쿠팡·외부 링크는 모두 `target="_blank" rel="noopener noreferrer"`.
 
 ---
 
@@ -249,6 +250,7 @@ git push origin main
 | `opensAt` / `startDate` | | `12/8(화) 11:00 오픈`·`12/16(수)부터`처럼 배지를 자동 계산합니다 |
 | `deadline` | | `YYYY-MM-DD`. 지나면 카드가 자동으로 숨겨지고 하단에 건수가 표시됩니다. `null`이면 상시 |
 | `postUrl` / `postLabel` | | 원문 글 링크. 없으면 확인 날짜만 표시됩니다 |
+| `tool` / `toolLabel` | | 카드 안에 계산기 버튼을 붙입니다(예: `"tool": "yearend"`, `"toolLabel": "내 예상 환급액 30초 계산"`). `site.json`의 `tools[].id`와 같아야 합니다 |
 | `callout` | | `{ title, text }` — 알뜰폰 제외처럼 놓치면 손해인 한 가지 |
 | `tip` | | 카드 맨 아래 '알아두세요' 한 줄 |
 
