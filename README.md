@@ -114,7 +114,7 @@ git push origin main
 | `detail.type` | | `quiz`(정답 있음) / `survey`(정답 없음) / `event` |
 | `guide` | | 가이드 본문. `{ "readMin": 4, "body": [...] }` |
 | `links` | | `[{ "name": "원문", "url": "https://..." }]` |
-| `related_deal_ids` | | 가이드·도구 하단에 먼저 띄울 특가 ID (예: `["deal-homplanet-humidifier-4l"]`). 없으면 `tags`와 특가 항목의 `tags`·제목·요약이 자동 매칭됩니다 |
+| `related_deal_ids` | | 가이드·도구 하단에 먼저 띄울 특가 ID (예: `["deal-philips-lint-remover-gc026"]`). 없으면 `tags`와 특가 항목의 `tags`·제목·요약이 자동 매칭됩니다 |
 
 ### 가이드 본문 블록
 
@@ -232,7 +232,7 @@ git push origin main
   "links": [
     { "name": "위택스 납부", "url": "https://www.wetax.go.kr", "primary": true }
   ],
-  "deals": ["deal-homplanet-humidifier-4l"],
+  "deals": ["deal-philips-lint-remover-gc026"],
   "tip": "카드 맨 아래 한 줄 메모"
 }
 ```

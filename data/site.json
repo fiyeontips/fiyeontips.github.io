@@ -32,12 +32,11 @@
       "desc": "한전 주택용 누진 3단계 그대로",
       "cta": "계산하기",
       "badge": "2026년 4분기 요금",
-      "dealTags": ["가습기", "난방", "겨울", "대기전력", "단열"],
+      "dealTags": ["난방", "겨울", "대기전력", "단열"],
       "dealIds": [
         "deal-ilwol-carbon-mat-double",
         "ess-ecopowertap-16a-5",
-        "ess-tamsa-bubble-wrap-3ply",
-        "deal-homplanet-humidifier-4l"
+        "ess-tamsa-bubble-wrap-3ply"
       ]
     },
     {
