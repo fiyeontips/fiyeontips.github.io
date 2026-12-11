@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>필연 오늘득템 — 특가·0원 체험단·경품퀴즈 정답·연말정산 계산기</title>
+<title>필연 오늘득템 — 오늘 안 챙기면 손해 보는 혜택 (특가·경품퀴즈·무료 계산기)</title>
 <meta name="description" content="매일 직접 확인한 특가·0원 체험단·경품 퀴즈 정답·생활 재테크 가이드를 한 화면에. 글 주제별 1분 해결책 보드와 2026 연말정산 환급액 30초 계산기, 한전 전기요금 누진 계산기, 정기결제 연간 누적 누수 계산기, 숨은 돈 체크리스트, 오늘의 금전운 타로까지 무료로. 12월 세금·건보료 체크리스트 PDF도 무료 배포합니다.">
 <meta name="author" content="필연 | 1분 생활재테크">
 <meta name="theme-color" content="#0B1A3A">
@@ -13,7 +13,7 @@
 <!-- Open Graph (카카오톡·스레드·X 공유 미리보기) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="필연 오늘득템">
-<meta property="og:title" content="필연 오늘득템 — 오늘 바로 챙길 것만 모았습니다">
+<meta property="og:title" content="필연 · 오늘 안 챙기면 손해 보는 혜택">
 <meta property="og:description" content="특가·0원 체험단·경품 퀴즈 정답·재테크 가이드 + 글 주제별 1분 해결책·연말정산·전기요금 계산기. 12월 체크리스트 PDF 무료. 매일 확인한 것만 올려요.">
 <meta property="og:url" content="https://fiyeontips.github.io/">
 <meta property="og:image" content="https://fiyeontips.github.io/assets/img/og.png">
@@ -22,7 +22,7 @@
 <meta property="og:image:alt" content="필연 오늘득템 — 특가·0원 체험단·경품퀴즈·재테크 가이드">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="필연 오늘득템 — 오늘 바로 챙길 것만">
+<meta name="twitter:title" content="필연 · 오늘 안 챙기면 손해 보는 혜택">
 <meta name="twitter:description" content="특가·0원 체험단·경품 퀴즈 정답·재테크 가이드 + 글 주제별 1분 해결책·연말정산·전기요금 계산기. 12월 체크리스트 PDF 무료.">
 <meta name="twitter:image" content="https://fiyeontips.github.io/assets/img/og.png">
 <meta name="twitter:site" content="@fiyeon_tips">
@@ -32,8 +32,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261211a">
-<link rel="stylesheet" href="assets/css/hub.css?v=20261211a">
+<link rel="stylesheet" href="assets/css/style.css?v=20261211c">
+<link rel="stylesheet" href="assets/css/hub.css?v=20261211c">
 
 <script type="application/ld+json">
 {
@@ -94,74 +94,51 @@
 </header>
 
 <main class="wrap" id="main">
-  <div class="notice" id="notice">
-    <span class="notice-ico" aria-hidden="true">ⓘ</span>
-    <p id="noticeText">이 페이지의 일부 링크는 쿠팡 파트너스 및 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 이에 따른 일정액의 수수료를 제공받습니다.</p>
-    <button class="notice-more" id="noticeMore" type="button" aria-expanded="false">자세히</button>
-  </div>
-
   <section class="hero" aria-labelledby="heroTitle">
-    <div class="hero-copy">
-      <span class="eyebrow">필연 | 1분 생활재테크 · 2026년 12월</span>
-      <h1 id="heroTitle">오늘 바로 챙길 것만<br><em>한 화면에</em> 모았습니다</h1>
-      <p class="hero-sub">매일 직접 확인한 특가·0원 체험단·경품 퀴즈 정답·재테크 가이드.<br>무료 도구 5종과 12월 체크리스트 PDF는 로그인 없이 바로 씁니다.</p>
-    </div>
-    <dl class="hero-stats">
-      <div><dt>진행 중</dt><dd id="statOpen">—</dd></div>
-      <div><dt>3일 내 마감</dt><dd id="statSoon">—</dd></div>
-      <div><dt>최근 확인</dt><dd id="statUpdated">—</dd></div>
-    </dl>
+    <h1 id="heroTitle">오늘 안 챙기면<br><em>손해 보는 혜택</em></h1>
+    <p class="hero-sub">매일 직접 확인한 특가·무료 계산기·체크리스트, 로그인 없이 바로.</p>
+    <a class="hero-cta" id="pdfDownload" href="assets/fiyeon-checklist-2026.pdf" download="필연-생활재테크-체크리스트-2026-12.pdf"><span class="cta-ico" aria-hidden="true">📄</span><span class="cta-txt"><strong>2026년 12월 생활재테크 체크리스트</strong><span>PDF 무료 받기 ↓</span></span></a>
+    <p class="hero-meta">
+      <a id="pdfPreview" href="assets/fiyeon-checklist-2026.pdf" target="_blank" rel="noopener">체크리스트 미리보기</a>
+      <span aria-hidden="true">·</span> 진행 <b id="statOpen">—</b>
+      <span aria-hidden="true">·</span> 3일 내 마감 <b id="statSoon">—</b>
+      <span aria-hidden="true">·</span> <b id="statUpdated">—</b> 확인
+    </p>
   </section>
 
   <section class="quick" aria-labelledby="quickTitle">
     <h2 id="quickTitle" class="visually-hidden" hidden>바로 쓸 수 있는 것</h2>
-
-    <div class="qcard-pdf">
-      <div class="qcard-top">
-        <span class="qcard-icon" aria-hidden="true">📄</span>
-        <span class="qcard-badge">무료 배포</span>
-      </div>
-      <h2>1분 생활재테크 &amp; 세금·건보료 체크리스트</h2>
-      <p class="qcard-desc">12월에 결정해야 하는 12개 항목을 A4 2장으로. 항목마다 확인 날짜와 공식 출처를 적었습니다.</p>
-      <div class="qcard-actions">
-        <a class="qbtn qbtn-primary" id="pdfDownload" href="assets/fiyeon-checklist-2026.pdf" download="필연-생활재테크-체크리스트-2026-12.pdf">PDF 다운로드 ↓</a>
-        <a class="qbtn qbtn-ghost" id="pdfPreview" href="assets/fiyeon-checklist-2026.pdf" target="_blank" rel="noopener">미리보기 ↗</a>
-      </div>
-    </div>
-
-    <div class="qrows">
-      <button class="qrow" type="button" data-quick="tools">
-        <span class="qrow-icon" aria-hidden="true">🧮</span>
-        <span class="qrow-text">
-          <strong>무료 계산기 5종</strong>
-          <span>연말정산 환급액·전기요금·구독 누수, 로그인 없이 30초</span>
-        </span>
-        <span class="qrow-go" aria-hidden="true">›</span>
+    <div class="qgrid">
+      <button class="qcard" type="button" data-quick="tools">
+        <strong><span aria-hidden="true">🧮</span> 계산기 5종</strong>
+        <span class="qcard-sub">연말정산·전기요금 30초</span>
       </button>
-      <button class="qrow" type="button" data-quick="solutions">
-        <span class="qrow-icon" aria-hidden="true">📌</span>
-        <span class="qrow-text">
-          <strong>글별 1분 해결책</strong>
-          <span>방금 읽은 글 주제로 공식 링크·체크리스트·특가까지</span>
-        </span>
-        <span class="qrow-go" aria-hidden="true">›</span>
+      <button class="qcard" type="button" data-quick="solutions">
+        <strong><span aria-hidden="true">💡</span> 1분 해결책</strong>
+        <span class="qcard-sub">글 주제별 공식 링크</span>
       </button>
-      <button class="qrow" type="button" data-quick="quiz">
-        <span class="qrow-icon" aria-hidden="true">🎯</span>
-        <span class="qrow-text">
-          <strong>알짜 이벤트·퀴즈</strong>
-          <span id="quickEventLine">오늘 확인 경품·이벤트 <b id="quickQuiz">—</b>건</span>
-        </span>
-        <span class="qrow-go" aria-hidden="true">›</span>
+      <button class="qcard" type="button" data-quick="quiz">
+        <strong><span aria-hidden="true">🎯</span> 경품·퀴즈</strong>
+        <span class="qcard-sub" id="quickEventLine">경품 <b id="quickQuiz">—</b>건</span>
+      </button>
+      <button class="qcard" type="button" data-quick="deals">
+        <strong><span aria-hidden="true">🔥</span> 오늘 특가</strong>
+        <span class="qcard-sub" id="quickDealLine">확인한 가격 그대로</span>
       </button>
     </div>
   </section>
 
+  <p class="notice-inline" id="notice">
+    <span class="notice-ico" aria-hidden="true">ⓘ</span>
+    <span id="noticeText" class="clamped">이 페이지의 일부 링크는 쿠팡 파트너스 및 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 이에 따른 일정액의 수수료를 제공받습니다.</span>
+    <button class="notice-more" id="noticeMore" type="button" aria-expanded="false">자세히</button>
+  </p>
+
   <section class="deals" id="deals" aria-labelledby="dealsTitle" hidden>
     <div class="section-head-row">
       <div class="section-head">
-        <h2 id="dealsTitle"><span aria-hidden="true">🛍️</span> 오늘 확인한 특가·생필품</h2>
-        <p id="dealDesc">확인한 날짜의 가격입니다. 결제 전에 오늘 가격을 한 번 더 보세요.</p>
+        <h2 id="dealsTitle"><span aria-hidden="true">🔥</span> 오늘의 특가</h2>
+        <p id="dealDesc">확인한 날짜의 가격 · 결제 전 오늘 가격 한 번 더 확인</p>
       </div>
       <button class="sec-link" type="button" data-tab="deal">특가 전체 →</button>
     </div>
@@ -284,6 +261,6 @@
 </noscript>
 
 <script src="assets/js/tools.js?v=20261209a" defer></script>
-<script src="assets/js/app.js?v=20261211b" defer></script>
+<script src="assets/js/app.js?v=20261211c" defer></script>
 </body>
 </html>

@@ -363,10 +363,18 @@
   }
 
   /* ---------------------- 오늘의 특가·생필품 (상단 섹션) ---------------------- */
+  // '오늘의 특가' 상단 섹션은 할인율이 큰 것부터 보여 줍니다(첫 카드가 1초 후킹).
+  // 할인율 표기가 없는 항목은 0으로 두고 원래 순서를 지킵니다(안정 정렬).
+  function discountPct(it) {
+    const m = /(\d+)\s*%/.exec((it && (it.valueNote || '')) + ' ');
+    return m ? parseInt(m[1], 10) : 0;
+  }
+
   function renderDeals() {
     const grid = $('#dealGrid');
     if (!grid) return;
-    const list = activeItems().filter((it) => DEAL_CATS.indexOf(it.cat) >= 0);
+    const list = activeItems().filter((it) => DEAL_CATS.indexOf(it.cat) >= 0)
+      .sort((a, b) => discountPct(b) - discountPct(a));
     const sec = $('#deals');
     if (!list.length) { if (sec) sec.hidden = true; return; }
     grid.innerHTML = list.map(pcardHTML).join('');
@@ -380,8 +388,16 @@
       const trial = catCount('trial');
       const line = $('#quickEventLine');
       if (line) {
-        line.innerHTML = '오늘 확인 경품·이벤트 <b>' + quiz + '</b>건' +
-          (trial > 0 ? ' · 0원 체험단 <b>' + trial + '</b>건' : '');
+        line.innerHTML = '경품 <b>' + quiz + '</b>건' +
+          (trial > 0 ? ' · 체험단 <b>' + trial + '</b>건' : '');
+      }
+      const dealLine = $('#quickDealLine');
+      if (dealLine) {
+        let max = 0;
+        state.items.forEach((it) => {
+          if (DEAL_CATS.indexOf(it.cat) >= 0) max = Math.max(max, discountPct(it));
+        });
+        dealLine.innerHTML = max ? '최대 <b>' + max + '%</b> 할인' : '확인한 가격 그대로';
       }
     }
 
