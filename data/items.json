@@ -41,6 +41,46 @@
    }
   },
   {
+   "id": "deal-duplex-humidifier-turbo-4l",
+   "cat": "deal",
+   "source": "쿠팡파트너스",
+   "tags": [
+    "가습기",
+    "겨울",
+    "생활가전"
+   ],
+   "title": "듀플렉스 초음파 가습기 터보 4.0 DP-G500UH (화이트·6L)",
+   "value": "39,800원",
+   "valueNote": "정가 187,800원 · 78% 할인 · 6L 대용량",
+   "meta": [
+    "6L 물통",
+    "UV살균",
+    "12-11 가격 확인"
+   ],
+   "summary": "6L 물통에 UV살균·완벽세척까지 갖춘 듀플렉스 터보 4.0. 상부급수·무드등·타이머가 있어 침실에 두고 밤새 켜 두기 좋은 초음파 가습기입니다.",
+   "deadline": null,
+   "checkedAt": "2026-12-11",
+   "url": "https://link.coupang.com/a/jonFRuoiL6",
+   "thumb": "https://thumbnail.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/442361449783186-39c86539-2335-41dc-9d5b-97543f6db215.jpg",
+   "detail": {
+    "highlights": [
+     "12-11 확인 기준 39,800원(정가 187,800원, 78% 할인)입니다.",
+     "수조 6.0L · 연속 사용 최대 50시간 안내라 물 보충 횟수가 적습니다.",
+     "UV살균·완벽세척 · 상부급수 · 타이머 · 무드등 · 자동전원차단 기능이 있습니다."
+    ],
+    "steps": [
+     "쿠팡 상품 페이지에서 오늘 가격과 배송 조건을 먼저 확인하세요.",
+     "어댑터(DC) 전원 방식이라 콘센트와 선이 닿을 자리를 미리 정해 두세요.",
+     "무드등·타이머는 잘 때 미리 맞춰 두면 밤중에 조작하지 않아도 됩니다."
+    ],
+    "notes": [
+     "이 링크는 쿠팡 파트너스 제휴 링크입니다. 구매해도 가격은 같고, 일정액의 수수료를 제공받습니다.",
+     "12-11에 확인한 가격이라 이후 달라질 수 있습니다. 결제 화면 금액이 기준이에요.",
+     "물은 매일 갈고 주 2~3회 세척하면 분무구 물매·냄새를 줄일 수 있어요."
+    ]
+   }
+  },
+  {
    "id": "ess-ecopowertap-16a-5",
    "cat": "essentials",
    "source": "쿠팡파트너스",
@@ -1357,7 +1397,8 @@
    "related_deal_ids": [
     "deal-ilwol-carbon-mat-double",
     "ess-ecopowertap-16a-5",
-    "ess-tamsa-bubble-wrap-3ply"
+    "ess-tamsa-bubble-wrap-3ply",
+    "deal-duplex-humidifier-turbo-4l"
    ],
    "detail": {
     "highlights": [
