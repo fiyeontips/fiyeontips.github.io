@@ -959,6 +959,19 @@
   }
 
   let solHighlightTimer = null;
+  // 도구·가이드 모달에서 해결책 카드로 바로 건너뛸 때 (예: 계산기 결과 하단의 #solutions 딥링크)
+  function goSolution(id) {
+    if (!id) return;
+    closeModal();
+    state.solQuery = '';
+    const q = $('#solQ');
+    if (q) q.value = '';
+    renderSolutions();
+    const hash = '#solutions-' + id;
+    if (location.hash === hash) scrollToSolutionHash();
+    else location.hash = hash;
+  }
+
   function scrollToSolutionHash() {
     const hash = location.hash || '';
     if (hash === '#solutions') {
@@ -1233,6 +1246,8 @@
     modal.body.addEventListener('click', (e) => {
       const cta = e.target.closest('[data-tool]');
       if (cta) { openTool(cta.dataset.tool); return; }
+      const sol = e.target.closest('[data-solution]');
+      if (sol) { goSolution(sol.dataset.solution); return; }
       const tab = e.target.closest('[data-tab]');
       if (tab) { closeModal(); setTab(tab.dataset.tab); return; }
       const item = e.target.closest('[data-item]');

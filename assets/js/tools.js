@@ -1,6 +1,6 @@
 /* ==========================================================================
    필연 오늘득템 — tools.js
-   무료 도구 5종: 금전운 타로 / 연말정산 / 전기·난방비 / 정기결제 누수 / 숨은 돈 체크리스트
+   무료 도구 6종: 금전운 타로 / 연말정산 / 전기·난방비 / 정기결제 누수 / 숨은 돈 체크리스트 / 자유의 개월 수
    ========================================================================== */
 (function () {
   'use strict';
@@ -953,6 +953,178 @@
     update();
   }
 
+  /* ======================= 6. 자유의 개월 수 계산기 ======================= */
+  // ‘내가 당장 회사에 아니요라고 말할 수 있는 시간’ = 쓸 수 있는 돈 ÷ 월 지출
+  const FREEDOM_STAGES = [
+    { max: 3, key: 'danger', label: '위험 구간', color: '#e8897c', name: '3개월 미만 · 비상금부터' },
+    { max: 6, key: 'base', label: '기본 안전망 구간', color: '#f2c14e', name: '3~6개월 · 기본 안전망' },
+    { max: 12, key: 'leave', label: '이직·휴식 여유 구간', color: '#8fd0a8', name: '6~12개월 · 이직·휴식 여유' },
+    { max: Infinity, key: 'free', label: '선택의 자유 구간', color: '#6fb2f2', name: '12개월 이상 · 선택의 자유' }
+  ];
+
+  function freedomStage(months) {
+    for (let i = 0; i < FREEDOM_STAGES.length; i++) {
+      if (months < FREEDOM_STAGES[i].max) return FREEDOM_STAGES[i];
+    }
+    return FREEDOM_STAGES[FREEDOM_STAGES.length - 1];
+  }
+
+  function freedomYearsText(months) {
+    if (!(months > 0)) return '0개월';
+    if (months < 1) return '1개월 미만';
+    const t = Math.floor(months);
+    const y = Math.floor(t / 12);
+    const m = t % 12;
+    return y > 0 ? y + '년 ' + m + '개월' : t + '개월';
+  }
+
+  function calcFreedom(v) {
+    const usable = Math.max(0, v.assets - v.buffer);
+    const monthly = v.monthly;
+    const months = monthly > 0 ? usable / monthly : 0;
+    // 화면에 보이는 소수 첫째 자리 기준으로 구간을 나눠, ｢6.0개월｣이 기본 안전망으로 보이는 엇갈림을 막습니다.
+    const shown = Math.round(months * 10) / 10;
+    const stage = freedomStage(shown);
+    const goalOf = (n) => monthly * n;
+    const nextGoal = shown < 3 ? 3 : shown < 6 ? 6 : shown < 12 ? 12 : null;
+    const nextNeed = nextGoal ? Math.max(0, goalOf(nextGoal) - usable) : 0;
+    // 월 지출을 10만원 줄였을 때 늘어나는 개월 수
+    const less = monthly > 100000 ? usable / (monthly - 100000) - months : 0;
+    return { assets: v.assets, buffer: v.buffer, usable, monthly, months, stage, goalOf, nextGoal, nextNeed, less };
+  }
+
+  function renderFreedom(ctx) {
+    const form = h(
+      '<div class="calc-form">' +
+      '<p class="tarot-intro">지금 가진 돈으로 회사 없이 몇 달을 버틸 수 있는지 봅니다. 아래 세 칸에 내 숫자를 넣으면 바로 바뀝니다.</p>' +
+        '<div class="field-row">' +
+          moneyField('바로 쓸 수 있는 돈', 'fy-free-assets', '3,000', '현금·예금') +
+          moneyField('월 고정·생활 지출', 'fy-free-monthly', '250', '집세·카드·보험') +
+        '</div>' +
+        moneyField('비상금으로 남겨둘 돈', 'fy-free-buffer', '0', '선택 · 빼고 계산') +
+        '<div class="calc-actions"><button class="btn btn-gold" type="button" id="fy-free-go">바로 계산하기</button></div>' +
+        '<p class="calc-foot">월 지출에는 집세·관리비·카드값·보험료·통신비·식비처럼 매달 반복되는 돈을 넣으세요. 비상금 칸에는 병원비·수리비처럼 갑자기 나갈 돈으로 남겨둘 금액을 넣으면 그만큼을 빼고 계산합니다. 입력값은 저장하지 않습니다.</p>' +
+      '</div>'
+    );
+    ctx.body.appendChild(form);
+
+    const resultHost = h('<div id="fy-free-result"></div>');
+    ctx.body.appendChild(resultHost);
+
+    const assetsEl = document.getElementById('fy-free-assets');
+    const monthlyEl = document.getElementById('fy-free-monthly');
+    const bufferEl = document.getElementById('fy-free-buffer');
+    assetsEl.value = '3,000';
+    monthlyEl.value = '250';
+    bufferEl.value = '0';
+
+    const fields = [assetsEl, monthlyEl, bufferEl];
+    const getNum = (el) => {
+      const raw = (el.value || '').replace(/[^\d]/g, '');
+      return raw ? Number(raw) * 10000 : 0;
+    };
+
+    let t = null;
+    let sent = false;
+    function debounceCalc() { clearTimeout(t); t = setTimeout(run, 220); }
+
+    fields.forEach((el) => {
+      el.addEventListener('input', () => {
+        const raw = el.value.replace(/[^\d]/g, '');
+        el.value = raw ? Number(raw).toLocaleString('ko-KR') : '';
+        debounceCalc();
+      });
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); run(); scrollToResult(); }
+      });
+    });
+
+    function scrollToResult() {
+      setTimeout(function () {
+        resultHost.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+
+    document.getElementById('fy-free-go').addEventListener('click', function () {
+      run();
+      if (!monthlyEl.value.trim()) { monthlyEl.focus(); return; }
+      scrollToResult();
+    });
+
+    function run() {
+      const v = { assets: getNum(assetsEl), monthly: getNum(monthlyEl), buffer: getNum(bufferEl) };
+      const r = calcFreedom(v);
+      if (!sent && v.monthly > 0 && ctx.track) { sent = true; ctx.track('tool_calculate', { action: 'freedom' }); }
+      resultHost.innerHTML = freedomHTML(v, r);
+    }
+    run();
+  }
+
+  function freedomHTML(v, r) {
+    if (!(r.monthly > 0)) {
+      return '<div class="calc-empty"><strong>월 지출을 넣어 주세요.</strong>' +
+        '<p>한 달에 나가는 돈(집세·카드·보험·식비)을 넣으면 몇 달 버틸 수 있는지 바로 나옵니다.</p></div>';
+    }
+
+    const s = r.stage;
+    const pct = Math.min(100, (r.months / 12) * 100);
+    const stageLine = {
+      danger: '3개월이 안 됩니다. 예상 밖 지출 한 번(병원비·수리비)에 바로 무너지는 구간이에요. 지출을 줄이는 것보다 손대지 않는 통장을 먼저 만드는 게 급합니다.',
+      base: '3개월은 넘겼습니다. 갑작스러운 지출은 버티지만, 회사 밖으로 나가면 두세 달 만에 바닥이 보입니다. 다음 목표는 6개월입니다.',
+      leave: '6개월을 넘겼습니다. 이직 준비나 한두 달 휴식을 결정해도 생활이 무너지지 않는 구간이에요. 회사에 ‘아니요’라고 말할 수 있는 시간이 여기서 생깁니다.',
+      free: '12개월을 넘겼습니다. 다음 선택을 급하게 하지 않아도 되는 구간입니다. 다만 전부 현금으로 두면 물가에 조금씩 깎이니, 12개월치 정도는 예금·MMF처럼 꺼내기 쉬운 곳에 나눠 두세요.'
+    }[s.key];
+
+    const tips = [];
+    if (r.nextGoal) {
+      tips.push('<div class="tip"><span class="tip-ico">🎯</span><div><b>' + r.nextGoal + '개월 목표 ' + manwon(r.goalOf(r.nextGoal) / 10000) + '</b> — 지금 쓸 수 있는 돈 ' + manwon(r.usable / 10000) + '에서 ' + manwon(r.nextNeed / 10000) + '이 더 필요합니다. 목표를 숫자로 정해 두면 매달 얼마를 떼야 하는지가 바로 보입니다.</div></div>');
+    } else {
+      const spare = r.usable - r.goalOf(12);
+      tips.push('<div class="tip"><span class="tip-ico">🕊️</span><div><b>' + (spare > 0
+        ? '12개월을 넘긴 ' + manwon(spare / 10000)
+        : '12개월을 막 넘겼습니다') + '</b> — 당장 쓰지 않아도 되는 돈이에요. 12개월치만 남기고 나머지는 용도를 이름 붙여 따로 두면 지출 결정이 훨씬 쉬워집니다.</div></div>');
+    }
+    if (r.less > 0) {
+      tips.push('<div class="tip"><span class="tip-ico">✂️</span><div><b>월 지출을 10만원만 줄여도 ' + r.less.toFixed(1) + '개월이 더 늘어납니다</b> — 같은 돈으로 버티는 시간이 길어지는 쪽이, 돈을 더 버는 것보다 빠를 때가 많습니다. 구독·통신·보험처럼 고정비에서 먼저 빼 보세요.</div></div>');
+    }
+    if (r.buffer > 0) {
+      tips.push('<div class="tip"><span class="tip-ico">🛟</span><div><b>비상금 ' + manwon(r.buffer / 10000) + '은 빼고 계산했습니다</b> — 병원비·수리비 같은 돌발 지출은 이 통장에서만 꺼내세요. 비상금을 개월 수에 넣으면 실제보다 길게 보입니다.</div></div>');
+    } else {
+      tips.push('<div class="tip"><span class="tip-ico">🛟</span><div><b>비상금은 금액보다 ‘손대지 않는 통장’이 핵심</b> — 월 지출 3개월치를 따로 떼어 두고 위 ‘비상금으로 남겨둘 돈’에 넣으면, 그만큼 빠진 보수적인 숫자가 나옵니다.</div></div>');
+    }
+    tips.push('<div class="tip"><span class="tip-ico">🏢</span><div><b>나가기 전에 확인할 것</b> — 이직확인서는 회사가 10일 안에 처리해야 하고, 건강보험 임의계속가입을 신청하면 첫 고지서 납부기한이 2개월 늦어집니다. 이 두 가지를 모르면 첫 달에 지출이 튑니다.</div></div>');
+
+    return '' +
+      '<div class="calc-result">' +
+        '<span class="r-label">내가 회사에 ‘아니요’라고 말할 수 있는 시간</span>' +
+        '<span class="r-main">' + r.months.toFixed(1) + '개월</span>' +
+        '<span class="r-sub">' + freedomYearsText(r.months) + ' · ' + s.name + '<br>' + stageLine + '</span>' +
+        '<div class="r-chips"><span>월 지출 ' + manwon(r.monthly / 10000) + '</span><span>쓸 수 있는 돈 ' + manwon(r.usable / 10000) + '</span><span>1년 환산 ' + (r.months / 12).toFixed(1) + '년</span></div>' +
+      '</div>' +
+      '<div class="m-h" style="margin-top:4px">12개월 눈금에서 내 위치</div>' +
+      '<div class="tier-bar" aria-hidden="true"><i style="width:' + pct.toFixed(1) + '%;background:' + s.color + '"></i></div>' +
+      '<div class="tier-legend">' +
+        '<span><i style="background:#e8897c"></i>3개월 미만 위험</span>' +
+        '<span><i style="background:#f2c14e"></i>3~6개월 안전망</span>' +
+        '<span><i style="background:#8fd0a8"></i>6~12개월 여유</span>' +
+        '<span><i style="background:#6fb2f2"></i>12개월 이상 자유</span>' +
+      '</div>' +
+      '<dl class="breakdown">' +
+        '<div><dt>바로 쓸 수 있는 돈</dt><dd>' + won(r.assets) + '</dd></div>' +
+        (r.buffer > 0 ? '<div><dt>비상금으로 남겨둘 돈</dt><dd>−' + won(r.buffer) + '</dd></div>' : '') +
+        (r.buffer > 0 ? '<div><dt>계산에 쓴 돈</dt><dd>' + won(r.usable) + '</dd></div>' : '') +
+        '<div><dt>월 고정·생활 지출</dt><dd>' + won(r.monthly) + '</dd></div>' +
+        '<div class="total"><dt>자유의 개월 수</dt><dd>' + r.months.toFixed(1) + '개월 (' + freedomYearsText(r.months) + ')</dd></div>' +
+        (Math.round(r.goalOf(12)) === Math.round(r.usable) ? '' : '<div><dt>12개월치 필요 금액</dt><dd>' + won(r.goalOf(12)) + '</dd></div>') +
+      '</dl>' +
+      '<div class="m-h" style="margin-top:2px">여기서 하나만 더</div>' +
+      '<div class="tips">' + tips.join('') + '</div>' +
+      '<button class="m-guide-cta" type="button" data-tool="subs">고정비부터 줄이기 — 정기결제 누수 계산 →</button>' +
+      '<button class="m-guide-cta" type="button" data-solution="work24-unemployment-order" style="background:#fdf4de;border-color:#eeda9f;color:#7a5a0c">실업급여 신청 4단계 순서 보기 →</button>' +
+      '<button class="m-guide-cta" type="button" data-solution="separation-10days" style="background:#eef4fb;border-color:#cfe0f2;color:#1e4f80">이직확인서 10일 — 회사가 안 줄 때 →</button>' +
+      '<button class="m-guide-cta" type="button" data-solution="health-ins-2months" style="background:#eef4fb;border-color:#cfe0f2;color:#1e4f80">퇴사 후 건강보험, 첫 고지서 +2개월 →</button>';
+  }
+
   /* ============================== 라우터 ============================== */
   function render(id, ctx) {
     clear(ctx.body);
@@ -962,6 +1134,7 @@
     else if (id === 'electric') renderElectric(ctx);
     else if (id === 'subs') renderSubs(ctx);
     else if (id === 'checklist') renderChecklist(ctx);
+    else if (id === 'freedom') renderFreedom(ctx);
     else ctx.body.textContent = '준비 중인 도구입니다.';
   }
 
