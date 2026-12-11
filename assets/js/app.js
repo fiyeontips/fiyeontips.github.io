@@ -535,6 +535,32 @@
     }
   }
 
+  // 하단 AI 도구 카드 — 뮤즈 초대 코드 원클릭 복사 (코드는 이 기기 클립보드로만 들어갑니다).
+  function initAssistCard() {
+    const btn = $('#assistCopy');
+    if (!btn) return;
+    const code = (btn.dataset.code || 'JYLW79').trim();
+    const label = btn.textContent;
+    let timer = null;
+    const done = () => {
+      btn.textContent = '복사됨!';
+      btn.classList.add('is-done');
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        btn.textContent = label;
+        btn.classList.remove('is-done');
+      }, 1800);
+      toast('초대 코드 ' + code + '를 복사했어요. 가입 후 설정에서 붙여넣으세요.');
+    };
+    btn.addEventListener('click', () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done, () => fallbackCopy(code, done));
+      } else {
+        fallbackCopy(code, done);
+      }
+    });
+  }
+
   function toggleFav(id) {
     if (state.favs.has(id)) state.favs.delete(id); else state.favs.add(id);
     saveFavs();
@@ -1308,6 +1334,7 @@
     loadFavs();
     initModal();
     initHeaderEvents();
+    initAssistCard();
     bindListEvents();
     renderQuick();
     try {

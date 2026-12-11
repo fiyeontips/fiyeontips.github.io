@@ -423,6 +423,63 @@ main { padding-bottom: 44px; }
 .howto li::before { background: var(--green); }
 .howto strong { color: var(--navy); }
 
+/* --------------------------- AI 도구 안내 카드 --------------------------- */
+/* 푸터 바로 위. 배너가 아니라 '이 화면은 이렇게 돌아간다'는 설명 카드로 읽히게 잡습니다. */
+.assist {
+  margin-top: 16px; padding: 18px 16px 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #fafdfb 100%);
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.assist-kicker {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 700; color: var(--green-deep); letter-spacing: -0.005em;
+}
+.assist h2 { margin-top: 6px; font-size: 14.5px; font-weight: 800; color: var(--navy); line-height: 1.45; letter-spacing: -0.02em; }
+.assist-lead { margin-top: 7px; font-size: 12px; line-height: 1.65; color: var(--muted); }
+.assist-list { list-style: none; display: grid; gap: 9px; margin-top: 13px; }
+.assist-item {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 12px 11px; background: #fff;
+  border: 1px solid var(--line-2); border-radius: 13px;
+}
+.assist-item-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+.assist-item-head strong { font-size: 13px; font-weight: 800; color: var(--navy); }
+.assist-item-head span { font-size: 11.5px; color: var(--muted-2); }
+.assist-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.assist-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 9px 13px; border-radius: 10px;
+  background: var(--green); border: 1px solid var(--green); color: #fff;
+  font-size: 12.5px; font-weight: 700; line-height: 1.2; text-decoration: none; white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease;
+}
+.assist-btn:hover { background: var(--green-deep); border-color: var(--green-deep); color: #fff; }
+.assist-btn.is-ghost { background: #fff; border-color: var(--green-line); color: var(--green-deep); }
+.assist-btn.is-ghost:hover { background: var(--green-soft); border-color: var(--green-line); color: var(--green-deep); }
+.assist-copy {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 9px 12px; border-radius: 10px; cursor: pointer;
+  background: #f4f8f5; border: 1px dashed var(--green-line); color: var(--green-deep);
+  font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.assist-copy:hover { background: var(--green-soft); border-style: solid; }
+.assist-copy.is-done { background: var(--green); border: 1px solid var(--green); color: #fff; }
+.assist-note { font-size: 11.5px; line-height: 1.5; color: var(--muted-2); }
+.assist-foot {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px;
+  margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line);
+  font-size: 11.5px; line-height: 1.5; color: var(--muted-2);
+}
+.assist-foot a { color: var(--green-deep); font-weight: 700; text-decoration: none; }
+.assist-foot a:hover { text-decoration: underline; }
+
+@media (min-width: 560px) {
+  .assist-list { grid-template-columns: 1fr 1fr; }
+  .assist-item { justify-content: space-between; }
+}
+
 /* ------------------------------- 푸터 ------------------------------- */
 .site-footer {
   background: #fff; color: var(--muted);
