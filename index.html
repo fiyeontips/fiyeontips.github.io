@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
 <link rel="stylesheet" href="assets/css/style.css?v=20261211c">
-<link rel="stylesheet" href="assets/css/hub.css?v=20261211f">
+<link rel="stylesheet" href="assets/css/hub.css?v=20261212a">
 
 <script type="application/ld+json">
 {
@@ -77,6 +77,7 @@
         </span>
       </a>
       <div class="header-actions">
+        <a class="collab-badge" href="mailto:ilbumzzang@naver.com?subject=%5B%ED%98%91%EC%97%85%C2%B7%EC%B2%B4%ED%97%98%EB%8B%A8%5D%20%ED%95%84%EC%97%B0%20%EC%98%A4%EB%8A%98%EB%93%9D%ED%85%9C" title="ilbumzzang@naver.com"><span aria-hidden="true">✉️</span> 협업·체험단 문의</a>
         <button class="icon-btn" id="favBtn" type="button" aria-pressed="false" aria-label="찜한 항목만 보기">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.9 13.6a4.7 4.7 0 0 1 0-6.7 4.9 4.9 0 0 1 6.8 0l.3.3.3-.3a4.9 4.9 0 0 1 6.8 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
           <span class="fav-count" id="favCount">0</span>
@@ -128,6 +129,38 @@
     </div>
   </section>
 
+  <!-- 필연이 쓰는 AI 비서 — 슬림 카드 1장 (피클·뮤즈 혜택) -->
+  <section class="aibene" id="aiBenefit" aria-labelledby="aibeneTitle">
+    <div class="aibene-card">
+      <div class="aibene-head">
+        <p class="aibene-kicker"><span aria-hidden="true">🤖</span> 이 화면은 이렇게 돌아갑니다</p>
+        <h2 id="aibeneTitle">필연이 매일 쓰는 AI 비서 2종</h2>
+        <p class="aibene-lead">특가·퀴즈·지원금 정리를 맡긴 도구입니다. 둘 다 무료로 시작할 수 있어요.</p>
+      </div>
+      <ul class="aibene-rows">
+        <li class="aibene-row">
+          <div class="aibene-row-txt">
+            <strong>피클</strong>
+            <span>일정·조사·원고까지 맡기는 AI 비서</span>
+          </div>
+          <a class="aibene-btn" href="https://pickle.com/i/Y4JGS9DQ8PZZ" target="_blank" rel="noopener noreferrer">피클 무료 시작 →</a>
+        </li>
+        <li class="aibene-row">
+          <div class="aibene-row-txt">
+            <strong>뮤즈</strong>
+            <span>개인 AI 에이전트 — 코드 한 줄로 토큰 10억</span>
+          </div>
+          <div class="aibene-actions">
+            <a class="aibene-btn is-ghost" href="https://muse.ai/join" target="_blank" rel="noopener noreferrer">뮤즈 무료 시작 →</a>
+            <button class="aibene-copy" id="assistCopy" type="button" data-code="JYLW79" aria-label="뮤즈 코드 JYLW79 복사">코드 JYLW79 복사</button>
+          </div>
+        </li>
+      </ul>
+      <p class="aibene-note">뮤즈는 가입 후 48시간 안에 설정에서 <b>JYLW79</b>를 넣으면 서로 토큰 10억 개가 들어옵니다. 조건은 각 서비스 가입 화면 안내를 따릅니다.</p>
+      <p class="aibene-foot"><a href="https://ilbumzzang.tistory.com/38" target="_blank" rel="noopener noreferrer">피클 2주 써본 실사용 후기 보기 →</a></p>
+    </div>
+  </section>
+
   <p class="notice-inline" id="notice">
     <span class="notice-ico" aria-hidden="true">ⓘ</span>
     <span id="noticeText" class="clamped">이 페이지의 일부 링크는 쿠팡 파트너스 및 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 이에 따른 일정액의 수수료를 제공받습니다.</span>
@@ -152,6 +185,46 @@
       <p>로그인 없이 바로 계산하고, 결과는 이 기기에만 저장됩니다.</p>
     </div>
     <div class="tool-grid" id="toolGrid"></div>
+  </section>
+
+  <section class="money" id="hiddenMoney" aria-labelledby="moneyTitle">
+    <div class="section-head">
+      <h2 id="moneyTitle"><span aria-hidden="true">🕵️</span> 숨은 내 돈 공식 조회 모음</h2>
+      <p>본인인증만 하면 조회되는 공식 사이트 5곳. 찾지 않으면 그대로 사라집니다.</p>
+    </div>
+    <div class="money-grid">
+      <a class="mcard" href="https://www.gov.kr/portal/service/serviceInfo/174100000054" target="_blank" rel="noopener">
+        <span class="mcard-top"><span class="mcard-emoji" aria-hidden="true">🏛️</span><span class="mcard-go" aria-hidden="true">↗</span></span>
+        <strong>정부24 미환급금 조회</strong>
+        <span class="mcard-sub">국세·지방세·건강보험·통신 미환급금</span>
+      </a>
+      <a class="mcard" href="https://www.cardpoint.or.kr" target="_blank" rel="noopener">
+        <span class="mcard-top"><span class="mcard-emoji" aria-hidden="true">💳</span><span class="mcard-go" aria-hidden="true">↗</span></span>
+        <strong>카드포인트 통합조회</strong>
+        <span class="mcard-sub">카드사 포인트 계좌 입금·기부</span>
+      </a>
+      <a class="mcard" href="https://cont.insure.or.kr" target="_blank" rel="noopener">
+        <span class="mcard-top"><span class="mcard-emoji" aria-hidden="true">🛡️</span><span class="mcard-go" aria-hidden="true">↗</span></span>
+        <strong>내보험찾아줌</strong>
+        <span class="mcard-sub">숨은 보험금·가입 보험 계약</span>
+      </a>
+      <a class="mcard" href="https://sleepmoney.kinfa.or.kr" target="_blank" rel="noopener">
+        <span class="mcard-top"><span class="mcard-emoji" aria-hidden="true">🛌</span><span class="mcard-go" aria-hidden="true">↗</span></span>
+        <strong>휴면예금 찾아줌</strong>
+        <span class="mcard-sub">잊고 있던 휴면예금·휴면보험금</span>
+      </a>
+      <a class="mcard" href="https://www.payinfo.or.kr" target="_blank" rel="noopener">
+        <span class="mcard-top"><span class="mcard-emoji" aria-hidden="true">🔎</span><span class="mcard-go" aria-hidden="true">↗</span></span>
+        <strong>어카운트인포</strong>
+        <span class="mcard-sub">잊은 계좌·자동이체 한 번에</span>
+      </a>
+      <button class="mcard is-tool" type="button" data-hub-tool="checklist">
+        <span class="mcard-top"><span class="mcard-emoji" aria-hidden="true">✅</span><span class="mcard-go" aria-hidden="true">→</span></span>
+        <strong>숨은 돈 10개 체크리스트</strong>
+        <span class="mcard-sub">챙긴 것만 체크, 진행률 저장</span>
+      </button>
+    </div>
+    <p class="money-note">2026-12-12 기준 링크 확인 · 조회·신청은 각 사이트 본인인증 후 진행됩니다. 휴면예금 찾아줌은 서비스 안정화 기간(12/7~12/21)에 평일 밤·주말 이용이 제한됩니다.</p>
   </section>
 
   <section class="solutions" id="solutions" aria-labelledby="solutionsTitle">
@@ -216,38 +289,6 @@
     </ul>
   </section>
 
-  <section class="assist" id="assist" aria-labelledby="assistTitle">
-    <p class="assist-kicker"><span aria-hidden="true">🤖</span> 이 화면은 이렇게 돌아갑니다</p>
-    <h2 id="assistTitle">이 사이트의 지원금·퀴즈 정리는 어떻게 하나요?</h2>
-    <p class="assist-lead">매일 아침 놓치기 쉬운 퀴즈와 지원금 계산은 제가 직접 쓰는 AI 비서 조합으로 자동 정리하고 있어요. 관심 있으시면 초대 혜택으로 시작해 보세요.</p>
-    <ul class="assist-list">
-      <li class="assist-item">
-        <div class="assist-item-head">
-          <strong>피클</strong>
-          <span>일정·조사·원고까지 맡기는 AI 비서</span>
-        </div>
-        <div class="assist-actions">
-          <a class="assist-btn" href="https://pickle.com/i/Y4JGS9DQ8PZZ" target="_blank" rel="noopener noreferrer">피클 무료 시작 →</a>
-        </div>
-        <p class="assist-note">초대 링크로 시작하면 웰컴 혜택이 있어요.</p>
-      </li>
-      <li class="assist-item">
-        <div class="assist-item-head">
-          <strong>뮤즈</strong>
-          <span>메타(Meta)가 만든 개인 AI 에이전트</span>
-        </div>
-        <div class="assist-actions">
-          <a class="assist-btn is-ghost" href="https://muse.ai/join" target="_blank" rel="noopener noreferrer">뮤즈 구경하기 →</a>
-          <button class="assist-copy" id="assistCopy" type="button" data-code="JYLW79" aria-label="뮤즈 초대 코드 JYLW79 복사">코드 JYLW79 복사</button>
-        </div>
-        <p class="assist-note">가입 후 48시간 안에 설정에서 코드를 입력하면 웰컴 혜택이 적용됩니다.</p>
-      </li>
-    </ul>
-    <p class="assist-foot">
-      <a href="https://ilbumzzang.tistory.com/38" target="_blank" rel="noopener noreferrer">피클 2주 써본 실사용 후기 보기 →</a>
-      <span>초대 혜택 조건은 각 서비스 가입 화면 안내를 따릅니다.</span>
-    </p>
-  </section>
 </main>
 
 <footer class="site-footer">
@@ -295,7 +336,7 @@
   <p style="padding:16px;text-align:center">이 페이지는 목록과 계산기를 자바스크립트로 그립니다. 브라우저에서 자바스크립트를 켜 주세요.</p>
 </noscript>
 
-<script src="assets/js/tools.js?v=20261211f" defer></script>
-<script src="assets/js/app.js?v=20261211f" defer></script>
+<script src="assets/js/tools.js?v=20261212a" defer></script>
+<script src="assets/js/app.js?v=20261212a" defer></script>
 </body>
 </html>

@@ -577,7 +577,7 @@
     }
   }
 
-  // 하단 AI 도구 카드 — 뮤즈 초대 코드 원클릭 복사 (코드는 이 기기 클립보드로만 들어갑니다).
+  // 상단 AI 비서 카드 — 뮤즈 코드 원클릭 복사 (코드는 이 기기 클립보드로만 들어갑니다).
   function initAssistCard() {
     const btn = $('#assistCopy');
     if (!btn) return;
@@ -592,7 +592,7 @@
         btn.textContent = label;
         btn.classList.remove('is-done');
       }, 1800);
-      toast('초대 코드 ' + code + '를 복사했어요. 가입 후 설정에서 붙여넣으세요.');
+      toast('뮤즈 코드 ' + code + '를 복사했어요. 가입 후 48시간 안에 설정에서 붙여넣으세요.');
     };
     btn.addEventListener('click', () => {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1137,6 +1137,25 @@
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
 
+  // 숨은 내 돈 섹션·체크리스트 모달 사이 연결 (모달을 닫고 해당 섹션으로 이동)
+  function jumpToSection(id) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    if (!modal.root.hidden) closeModal();
+    requestAnimationFrame(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    const first = target.querySelector('a, button');
+    if (first) { try { first.focus({ preventScroll: true }); } catch (_) {} }
+  }
+
+  function bindHubLinks() {
+    document.addEventListener('click', (e) => {
+      const toolBtn = e.target.closest('[data-hub-tool]');
+      if (toolBtn) { e.preventDefault(); openTool(toolBtn.dataset.hubTool); return; }
+      const jump = e.target.closest('[data-hub-jump]');
+      if (jump) { e.preventDefault(); jumpToSection(jump.dataset.hubJump); }
+    });
+  }
+
   function openModalShell(kicker, title) {
     state.lastFocus = document.activeElement;
     modal.currentItem = null;
@@ -1397,6 +1416,7 @@
     initModal();
     initHeaderEvents();
     initAssistCard();
+    bindHubLinks();
     bindListEvents();
     renderQuick();
     try {

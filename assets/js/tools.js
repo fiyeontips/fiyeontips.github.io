@@ -707,6 +707,7 @@
     const summary = h('<div class="check-summary" id="fy-check-summary"></div>');
     wrap.appendChild(summary);
     wrap.appendChild(h('<button class="m-guide-cta" type="button" data-tool="subs">안 쓰는 구독, 1년에 얼마 새는지 계산하기 →</button>'));
+    wrap.appendChild(h('<button class="m-guide-cta" type="button" data-hub-jump="hiddenMoney">공식 조회 사이트 5곳 모아 보기 →</button>'));
     wrap.appendChild(h('<p class="calc-foot">진행률은 이 기기에만 저장됩니다. 체크한 항목은 다음에 열어도 유지됩니다.</p>'));
 
     ctx.body.appendChild(wrap);
