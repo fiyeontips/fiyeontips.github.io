@@ -3351,41 +3351,6 @@
    }
   },
   {
-   "id": "quiz-hoengseong-yearend-1210",
-   "cat": "quiz",
-   "source": "횡성군",
-   "tags": [
-    "유튜브",
-    "인스타",
-    "경품"
-   ],
-   "title": "횡성군 유튜브·인스타 팔로우 이벤트",
-   "value": "배달의민족 모바일 상품권 5천원권 (400명)",
-   "valueNote": "구독+팔로우 캡처",
-   "meta": [
-    "마감일 미확인"
-   ],
-   "summary": "횡성군 유튜브를 구독하고 인스타그램 @hoengseong_official을 팔로우한 두 화면을 캡처해 응모 폼으로 내면 추첨으로 배민 상품권을 드립니다.",
-   "deadline": null,
-   "checkedAt": "2026-12-10",
-   "url": "https://walla.my/v/A5TkvMoUxVM5Xzna3xax",
-   "detail": {
-    "type": "event",
-    "highlights": [
-     "배달의민족 5천원권 400명"
-    ],
-    "steps": [
-     "횡성군 유튜브 구독",
-     "@hoengseong_official 팔로우",
-     "두 화면 캡처",
-     "walla 응모 폼 제출"
-    ],
-    "notes": [
-     "캡처 인증이 조건이라 직접 참여하셔야 합니다."
-    ]
-   }
-  },
-  {
    "id": "quiz-nowon-newyear-1216",
    "cat": "quiz",
    "source": "노원구(노원now)",
