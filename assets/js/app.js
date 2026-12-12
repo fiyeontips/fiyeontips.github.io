@@ -333,6 +333,7 @@
         '<div class="pbadges">' +
           '<span class="pbadge" data-cat="' + esc(it.cat) + '">' + esc((c.emoji ? c.emoji + ' ' : '') + c.name) + '</span>' +
           (rocket ? '<span class="pbadge pbadge-soft">로켓배송</span>' : '') +
+          (it.checkedAt ? '<span class="pbadge pbadge-date">' + (it.checkedAt.slice(0, 10) === today() ? '가격 ' : '') + esc(dateStamp(it.checkedAt)) + '</span>' : '') +
         '</div>' +
         '<h3>' + esc(it.title) + '</h3>' +
         '<div class="pprice"><strong>' + esc(it.value || '') + '</strong>' +
@@ -344,7 +345,7 @@
           '<button class="pbtn pbtn-ghost" type="button" data-copyurl="' + esc(it.url) + '">링크 복사</button>' +
         '</div>' : '') +
         '<div class="pcard-foot">' +
-          '<span class="pcard-src">' + esc(it.source || '') + (it.checkedAt ? ' · ' + esc(dateStamp(it.checkedAt)) : '') + '</span>' +
+          '<span class="pcard-src">' + esc(it.source || '') + '</span>' +
           '<button class="pcard-detail" type="button" data-open="' + esc(it.id) + '">자세히</button>' +
         '</div>' +
       '</div>' +
@@ -806,7 +807,7 @@
           ' data-affiliate="' + esc(d.id) + '" data-affiliate-name="' + esc(d.title) + '" data-affiliate-placement="solutions">' +
           (d.thumb ? '<img class="dc-thumb" src="' + esc(d.thumb) + '" alt="" width="44" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
           '<span class="dc-body"><span class="dc-tag">🔥 특가</span><b>' + esc(d.title) + '</b>' +
-            '<span class="dc-meta">' + esc([d.value, d.valueNote].filter(Boolean).join(' · ')) + '</span></span>' +
+            '<span class="dc-meta">' + esc([d.value, d.valueNote, dateStamp(d.checkedAt)].filter(Boolean).join(' · ')) + '</span></span>' +
           '<span class="dc-go" aria-hidden="true">보기 ↗</span>' +
         '</a>';
       }).join('') +
