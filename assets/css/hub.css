@@ -536,6 +536,8 @@ main { padding-bottom: 44px; }
 .mcard.is-tool strong { color: var(--green-deep); }
 .mcard.is-tool .mcard-go { color: var(--green-deep); }
 .money-note { margin-top: 10px; font-size: 10.5px; line-height: 1.55; color: var(--muted-2); text-wrap: pretty; }
+.money-note a { color: var(--green-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.money-note a:hover { color: var(--green); }
 
 @media (min-width: 560px) {
   .money-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
