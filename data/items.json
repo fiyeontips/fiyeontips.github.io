@@ -1,6 +1,6 @@
 {
  "version": "2026-12-12",
- "comment": "items.json — 이 파일만 고쳐 push하면 사이트가 바로 갱신됩니다. deadline(YYYY-MM-DD)이 지난 항목은 자동으로 숨겨지고, cat에 해당 항목이 0건인 카테고리 탭은 자동으로 사라집니다. cat:\"deal\"(핫딜)·cat:\"essentials\"(생필품) 항목은 계산기·가이드 끝단의 '관련 특가' CTA 후보가 되며, 가이드에 related_deal_ids 를 넣으면 그 순서로 먼저 노출됩니다.",
+ "comment": "items.json — 이 파일만 고쳐 push하면 사이트가 바로 갱신됩니다. deadline(YYYY-MM-DD)이 지난 항목은 자동으로 숨겨지고, cat에 해당 항목이 0건인 카테고리 탭은 자동으로 사라집니다. cat:\"deal\"(핫딜)·cat:\"essentials\"(생필품) 항목은 계산기·가이드 끝단의 '관련 특가' CTA 후보가 되며, 가이드에 related_deal_ids 를 넣으면 그 순서로 먼저 노출됩니다. checkedAt 에는 그 날 실제로 링크를 열어 확인한 날짜를 넣습니다. 오늘 날짜가 아니면 카드·상세에는 '등록 MM/DD'로 표시되어 확인한 날짜를 오늘로 올려 쓰지 않습니다.",
  "items": [
   {
    "id": "deal-mokuchon-duck-ham-410g",
