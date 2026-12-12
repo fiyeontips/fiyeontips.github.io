@@ -52,6 +52,14 @@
   function comma(n) { return Math.round(n).toLocaleString('ko-KR'); }
   function won(n) { return comma(n) + '원'; }
 
+  // 날짜 표기: 오늘 실제로 열어 확인한 항목만 '확인', 예전에 등록해 둔 항목은 '등록'.
+  // 확인하지 않은 날짜를 오늘로 올려 쓰지 않기 위한 규칙입니다.
+  function dateStamp(iso) {
+    if (!iso) return '';
+    const d = String(iso).slice(0, 10);
+    return d.slice(5).replace('-', '/') + ' ' + (d === today() ? '확인' : '등록');
+  }
+
   function loadFavs() {
     try {
       const raw = localStorage.getItem(LS_FAVS);
@@ -336,7 +344,7 @@
           '<button class="pbtn pbtn-ghost" type="button" data-copyurl="' + esc(it.url) + '">링크 복사</button>' +
         '</div>' : '') +
         '<div class="pcard-foot">' +
-          '<span class="pcard-src">' + esc(it.source || '') + (it.checkedAt ? ' · ' + esc(it.checkedAt.slice(5).replace('-', '/')) + ' 확인' : '') + '</span>' +
+          '<span class="pcard-src">' + esc(it.source || '') + (it.checkedAt ? ' · ' + esc(dateStamp(it.checkedAt)) : '') + '</span>' +
           '<button class="pcard-detail" type="button" data-open="' + esc(it.id) + '">자세히</button>' +
         '</div>' +
       '</div>' +
@@ -366,7 +374,7 @@
         thumb +
       '</div>' +
       '<div class="card-foot">' +
-        '<span class="card-src"><b>' + esc(it.source || '') + '</b>' + (it.checkedAt ? ' · ' + esc(it.checkedAt.slice(5).replace('-', '/')) + ' 확인' : '') + '</span>' +
+        '<span class="card-src"><b>' + esc(it.source || '') + '</b>' + (it.checkedAt ? ' · ' + esc(dateStamp(it.checkedAt)) : '') + '</span>' +
         '<span class="card-actions">' +
           '<button class="heart" type="button" data-heart="' + esc(it.id) + '" aria-pressed="' + fav + '" aria-label="' + esc(it.title) + ' 찜하기">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.9 13.6a4.7 4.7 0 0 1 0-6.7 4.9 4.9 0 0 1 6.8 0l.3.3.3-.3a4.9 4.9 0 0 1 6.8 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>' +
@@ -683,7 +691,7 @@
   const AFF_NOTICE = '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
 
   function dealCardHTML(d, placement) {
-    const metaBits = [d.value, d.source, d.checkedAt ? d.checkedAt.slice(5).replace('-', '/') + ' 확인' : ''].filter(Boolean);
+    const metaBits = [d.value, d.source, dateStamp(d.checkedAt)].filter(Boolean);
     return '<a class="deal-card" href="' + esc(d.url) + '" target="_blank" rel="sponsored noopener noreferrer"' +
       ' data-affiliate="' + esc(d.id) + '" data-affiliate-name="' + esc(d.title) + '" data-affiliate-placement="' + esc(placement || 'deal') + '">' +
       (d.thumb ? '<img class="dc-thumb" src="' + esc(d.thumb) + '" alt="" width="44" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
@@ -824,7 +832,7 @@
       return '<a class="sol-link' + (l.primary ? ' is-primary' : '') + '" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' +
         esc(l.name) + '</a>';
     }).join('');
-    const checked = s.checkedAt ? s.checkedAt.slice(5).replace('-', '/') + ' 확인' : '';
+    const checked = s.checkedAt ? s.checkedAt.slice(5).replace('-', '/') + ' 기준' : '';
 
     return '<article class="sol-card" id="solutions-' + esc(s.id) + '" data-sol="' + esc(s.id) + '">' +
       '<div class="sol-head">' +
@@ -1226,7 +1234,7 @@
       parts.push('<div class="m-links">' + it.links.map((l) =>
         '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">↗ ' + esc(l.name) + '</a>').join('') + '</div>');
     }
-    parts.push('<div class="m-meta"><span>출처 ' + esc(it.source || '-') + '</span><span>확인 ' + esc(it.checkedAt || '-') + '</span>' +
+    parts.push('<div class="m-meta"><span>출처 ' + esc(it.source || '-') + '</span><span>' + (it.checkedAt === today() ? '확인 ' : '등록 ') + esc(it.checkedAt || '-') + '</span>' +
       (it.deadline ? '<span>마감 ' + esc(it.deadline) + '</span>' : '') + '</div>');
 
     b.innerHTML = parts.join('');
