@@ -90,6 +90,9 @@
     const id = String((state.site && state.site.ga4_id) || '').trim();
     if (!/^G-[A-Z0-9]{4,20}$/i.test(id)) return;
     state.gaId = id;
+    // index.html <head>의 표준 gtag 스니펫이 이미 로드됐다면 스크립트를 한 번 더 넣지 않고
+    // 이벤트 전송만 켭니다(같은 측정 ID로 중복 로드·중복 page_view 방지).
+    if (typeof window.gtag === 'function') { state.gaReady = true; return; }
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());

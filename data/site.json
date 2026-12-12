@@ -1,6 +1,6 @@
 {
   "version": "2026-12-12",
-  "ga4_id": "",
+  "ga4_id": "G-2PXDFN0EGY",
   "brand": {
     "name": "필연 오늘득템",
     "tagline": "특가·체험단·경품퀴즈·재테크 가이드",
@@ -32,7 +32,13 @@
       "desc": "내가 당장 회사에 '아니요'라고 말할 수 있는 시간",
       "cta": "계산하기",
       "badge": "3초 진단",
-      "dealTags": ["절약", "구독", "고정비", "생활비", "비상금"],
+      "dealTags": [
+        "절약",
+        "구독",
+        "고정비",
+        "생활비",
+        "비상금"
+      ],
       "dealIds": []
     },
     {
@@ -42,7 +48,13 @@
       "desc": "한전 주택용 누진 3단계 그대로",
       "cta": "계산하기",
       "badge": "2026년 4분기 요금",
-      "dealTags": ["가습기", "난방", "겨울", "대기전력", "단열"],
+      "dealTags": [
+        "가습기",
+        "난방",
+        "겨울",
+        "대기전력",
+        "단열"
+      ],
       "dealIds": [
         "deal-ilwol-carbon-mat-double",
         "ess-ecopowertap-16a-5",
@@ -57,7 +69,11 @@
       "desc": "안 쓰는 구독만 체크하면 연 누적 누수액",
       "cta": "계산하기",
       "badge": "구독 누수 진단",
-      "dealTags": ["구독", "정기결제", "절약"],
+      "dealTags": [
+        "구독",
+        "정기결제",
+        "절약"
+      ],
       "dealIds": []
     },
     {
@@ -79,32 +95,73 @@
         "emoji": "💰",
         "title": "연말정산 30초 계산",
         "desc": "12월 31일 전에 넣어야 하는 공제",
-        "action": { "type": "tool", "id": "yearend" }
+        "action": {
+          "type": "tool",
+          "id": "yearend"
+        }
       },
       {
         "rank": 2,
         "emoji": "🎯",
         "title": "경품 퀴즈 정답 모음",
         "desc": "오늘 확인한 알짜 건만",
-        "action": { "type": "tab", "id": "quiz" }
+        "action": {
+          "type": "tab",
+          "id": "quiz"
+        }
       },
       {
         "rank": 3,
         "emoji": "🎁",
         "title": "고향사랑기부 10만원",
         "desc": "13만원으로 돌아오는 12월 마감",
-        "action": { "type": "item", "id": "guide-hometown-donation-100k" }
+        "action": {
+          "type": "item",
+          "id": "guide-hometown-donation-100k"
+        }
       }
     ]
   },
   "channels": [
-    { "name": "네이버 블로그", "emoji": "📝", "url": "https://blog.naver.com/ilbumzzang" },
-    { "name": "티스토리", "emoji": "📚", "url": "https://ilbumzzang.tistory.com" },
-    { "name": "유튜브 @fiyeon_tips", "emoji": "▶️", "url": "https://www.youtube.com/@fiyeon_tips" },
-    { "name": "인스타 @fiyeon_tips", "emoji": "📸", "url": "https://www.instagram.com/fiyeon_tips" },
-    { "name": "네이버 클립 @fiyeon_tips", "emoji": "🎬", "url": "https://clip.naver.com/@fiyeon_tips" },
-    { "name": "스레드 @fiyeon_money", "emoji": "🧵", "url": "https://www.threads.com/@fiyeon_money" },
-    { "name": "X @fiyeon_tips", "emoji": "✖️", "url": "https://x.com/fiyeon_tips" },
-    { "name": "리틀리", "emoji": "🔗", "url": "https://litt.ly/ilbumzzang" }
+    {
+      "name": "네이버 블로그",
+      "emoji": "📝",
+      "url": "https://blog.naver.com/ilbumzzang"
+    },
+    {
+      "name": "티스토리",
+      "emoji": "📚",
+      "url": "https://ilbumzzang.tistory.com"
+    },
+    {
+      "name": "유튜브 @fiyeon_tips",
+      "emoji": "▶️",
+      "url": "https://www.youtube.com/@fiyeon_tips"
+    },
+    {
+      "name": "인스타 @fiyeon_tips",
+      "emoji": "📸",
+      "url": "https://www.instagram.com/fiyeon_tips"
+    },
+    {
+      "name": "네이버 클립 @fiyeon_tips",
+      "emoji": "🎬",
+      "url": "https://clip.naver.com/@fiyeon_tips"
+    },
+    {
+      "name": "스레드 @fiyeon_money",
+      "emoji": "🧵",
+      "url": "https://www.threads.com/@fiyeon_money"
+    },
+    {
+      "name": "X @fiyeon_tips",
+      "emoji": "✖️",
+      "url": "https://x.com/fiyeon_tips"
+    },
+    {
+      "name": "리틀리",
+      "emoji": "🔗",
+      "url": "https://litt.ly/ilbumzzang"
+    }
   ]
 }
