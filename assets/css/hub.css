@@ -439,16 +439,16 @@ main { padding-bottom: 44px; }
 /* --------------------- 상단 협업·체험단 문의 배지 --------------------- */
 .collab-badge {
   display: inline-flex; align-items: center; gap: 4px;
-  flex: none; height: 30px; padding: 0 10px; border-radius: 999px;
-  border: 1px solid var(--green-line); background: var(--green-soft);
-  color: var(--green-deep); font-size: 11px; font-weight: 800;
+  flex: none; height: 28px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: #fff;
+  color: var(--ink-2); font-size: 11px; font-weight: 700;
   letter-spacing: -0.02em; text-decoration: none; white-space: nowrap;
   transition: background .15s ease, border-color .15s ease, color .15s ease;
 }
-.collab-badge span { font-size: 11px; line-height: 1; }
-.collab-badge:hover { background: var(--green); border-color: var(--green); color: #fff; }
+.collab-badge span { font-size: 10.5px; line-height: 1; opacity: .8; }
+.collab-badge:hover { background: var(--green-soft); border-color: var(--green-line); color: var(--green-deep); }
 @media (max-width: 400px) {
-  .collab-badge { height: 28px; padding: 0 8px; font-size: 10px; }
+  .collab-badge { height: 26px; padding: 0 8px; font-size: 10px; gap: 3px; }
 }
 
 /* --------------------------- AI 도구 안내 카드 --------------------------- */
