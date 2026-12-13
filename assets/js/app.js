@@ -921,7 +921,7 @@
     let label = '';
     if (state.favOnly) { text = '찜한 항목만 보고 있어요'; label = '해제'; }
     else if (state.query.trim()) { text = '검색 중 — ‘' + state.query.trim() + '’'; label = '검색 지우기'; }
-    else if (state.scope === 'soon') { text = '3일 내 마감만 보고 있어요 · 전체 ' + activeItems().length + '건'; label = '전체 보기'; }
+    else if (state.scope === 'soon') { text = '3일 내 마감만 보고 있어요 · ' + soonCount() + '건'; label = '전체 ' + activeItems().length + '건 보기'; }
     bar.hidden = !text;
     if (txt) txt.textContent = text;
     if (btn) {
@@ -987,7 +987,7 @@
       } else if (state.favOnly) {
         sub.innerHTML = '이 기기에 저장된 찜 목록입니다 · 상단 하트를 다시 누르면 원래 화면으로 돌아갑니다.';
       } else if (state.scope === 'soon') {
-        sub.innerHTML = '<b>' + today().slice(5).replace('-', '/') + ' 기준 3일 내 마감 ' + list.length + '건</b> · 전체 ' + total + '건 중 · 마감일 미확인 건은 [전체 보기]에서';
+        sub.innerHTML = '<b>' + today().slice(5).replace('-', '/') + ' 기준 3일 내 마감 ' + list.length + '건</b> · 전체 ' + total + '건 중 · 마감일 미확인 건은 [전체 ' + total + '건 보기]에서';
       } else if (state.scope === 'cat') {
         sub.innerHTML = '‘' + esc(cat.name) + '’ ' + list.length + '건 · 확인일이 3일 넘은 카드는 확인일을 함께 표시합니다.';
       } else {
