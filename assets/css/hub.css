@@ -1009,3 +1009,84 @@ html, body { overflow-anchor: none; }
   .page-back .pb-ghost { background: #171f2a; border-color: var(--line); color: #dbe6fb; }
   .page-links a { background: #171f2a; border-color: var(--line); color: #cbd4e1; }
 }
+
+/* ==========================================================================
+   2026-12-14 보완 — 숫자·검색·상태 복귀·가림 방지
+   ========================================================================== */
+
+/* 섹션 제목 옆 자동 계산 건수 */
+.head-count { margin-left: 4px; font-size: 12px; font-weight: 800; color: var(--muted-2); letter-spacing: -0.02em; }
+
+/* 칩 줄이 화면 폭을 넘을 때의 힌트 */
+.tabs-hint { margin: -1px 0 9px; font-size: 10.5px; line-height: 1.5; color: var(--muted-2); }
+.tabs.is-scrollable {
+  -webkit-mask-image: linear-gradient(90deg, #000 86%, rgba(0, 0, 0, .25) 100%);
+  mask-image: linear-gradient(90deg, #000 86%, rgba(0, 0, 0, .25) 100%);
+}
+
+/* 카드의 '자세히'는 사이트 안에서 열리므로 바깥 이동(↗) 표시를 쓰지 않습니다. */
+.pcard-detail::after { content: " ›"; font-size: 12px; color: var(--muted-2); }
+
+/* 확인일이 3일을 넘은 항목 표시 */
+.src-stale {
+  font-style: normal; margin-left: 3px; padding: 1px 5px; border-radius: 5px;
+  font-size: 10px; font-weight: 800; color: #b4451f; background: #fdeee8;
+}
+
+/* 제휴 고지 — 가격·버튼보다 먼저 보입니다 */
+.deal-aff { margin: 0 0 10px; }
+
+/* 검색이 찾은 계산기·해결책 */
+.search-extra {
+  grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px;
+  padding: 2px 0 12px; margin-bottom: 2px; border-bottom: 1px dashed var(--line);
+}
+.se-h { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 800; color: var(--navy); margin: 2px 0 0; }
+.se-list { display: flex; flex-direction: column; gap: 6px; }
+.se-item {
+  display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+  padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; background: #fff;
+  font-family: inherit; cursor: pointer; transition: border-color .15s, background .15s;
+}
+.se-item:hover { border-color: var(--green-line); background: #f9fcfa; }
+.se-em { flex: none; font-size: 16px; line-height: 1; }
+.se-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.se-tx b { font-size: 12.5px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
+.se-tx span { font-size: 10.5px; line-height: 1.4; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.se-go { flex: none; font-size: 12px; font-weight: 800; color: var(--green-deep); }
+
+/* 0건 화면의 다음 행동 */
+.empty-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 13px; }
+.empty-acts .detail-btn { padding: 8px 13px; }
+.empty-sugs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; margin-top: 11px; }
+.empty-sugs span { font-size: 10.5px; font-weight: 700; color: var(--muted-2); }
+.empty-sugs button {
+  border: 1px solid var(--line); background: #fff; border-radius: 999px;
+  padding: 5px 9px; font-family: inherit; font-size: 11px; font-weight: 700; color: var(--ink-2); cursor: pointer;
+}
+.empty-sugs button:hover { border-color: var(--green-line); color: var(--green-deep); }
+
+/* 입력 칸 예시는 '입력값'이 아니라 안내로 보이게 */
+.input-wrap input::placeholder, .field input::placeholder,
+.sub-amount input::placeholder, .sub-name-input::placeholder {
+  color: var(--muted-2); opacity: .72; font-weight: 400;
+}
+.search input::placeholder, .sol-search input::placeholder { opacity: .8; font-weight: 400; }
+
+/* 마지막 카드를 덮지 않도록 아래 여백을 두고, 푸터가 보이면 ↑ 버튼을 숨깁니다 */
+main { padding-bottom: 58px; }
+.panel { padding-bottom: 56px; }
+.to-top { right: 12px; bottom: 14px; width: 38px; height: 38px; font-size: 15px; }
+.to-top.is-hidden { opacity: 0; pointer-events: none; }
+
+/* 다크 모드 */
+@media (prefers-color-scheme: dark) {
+  .src-stale { background: #3a2018; color: #ffb499; }
+  .se-item { background: #171f2a; border-color: var(--line); }
+  .se-item:hover { background: #1b2530; border-color: var(--green-line); }
+  .se-tx b { color: var(--ink); }
+  .se-tx span { color: var(--muted); }
+  .se-h { color: #e6eefb; }
+  .empty-sugs button { background: #171f2a; border-color: var(--line); color: #cbd4e1; }
+}
+.to-top.is-cover { opacity: 0; pointer-events: none; }

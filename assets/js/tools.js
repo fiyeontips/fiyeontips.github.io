@@ -92,7 +92,7 @@
       money: '안 쓰는 물건을 팔면 지출을 줄이는 것보다 빠릅니다.',
       tip: '안 쓰는 물건 1개를 중고로 올려 보세요.',
       item: '에코백', number: 12, color: '베이지',
-      action: { type: 'tab', id: 'trial', label: '0원 체험단 보기' }
+      action: { type: 'tool', id: 'checklist', label: '안 쓰는 물건·숨은 돈 10개 점검하기' }
     },
     {
       id: 12, emoji: '☂️', name: '우산', key: '비상금',
@@ -312,7 +312,7 @@
 
   function moneyField(label, id, ph, hint) {
     return '<div class="field"><label for="' + id + '">' + label + (hint ? ' <span class="hint">' + hint + '</span>' : '') + '</label>' +
-      '<div class="input-wrap"><input id="' + id + '" type="text" inputmode="numeric" autocomplete="off" placeholder="' + (ph || '0') + '"><span class="input-unit">만원</span></div></div>';
+      '<div class="input-wrap"><input id="' + id + '" type="text" inputmode="numeric" autocomplete="off" placeholder="' + (ph ? '예: ' + ph : '예: 0') + '"><span class="input-unit">만원</span></div></div>';
   }
 
   function renderYearend(ctx) {
@@ -367,9 +367,6 @@
       const grossEl = document.getElementById('fy-gross');
       if (!grossEl.value.trim()) {
         grossEl.focus();
-        if (ctx.toast) ctx.toast('총급여를 먼저 입력해 주세요. (예: 연봉 5,500만원 → 5,500)');
-        resultHost.innerHTML = '<div class="calc-empty"><strong>총급여를 먼저 넣어 주세요</strong>' +
-          '<p>맨 위 칸에 연봉을 만원 단위로 넣으면 바로 계산됩니다. (예: 5,500)</p></div>';
         return;
       }
       // 결과는 입력 폼 아래(면책 문구 다음)에 그려집니다. 버튼을 누른 사람이 바로 보이도록 이동합니다.
@@ -385,7 +382,18 @@
     function run() {
       const gross = getNum('fy-gross');
       if (!gross) {
-        resultHost.innerHTML = '<p class="calc-foot">총급여를 입력하면 바로 계산됩니다. (예: 연봉 5,500만원 → 5,500)</p>';
+        // 빈 상태 안내는 한 번만, 같은 말로 보여 줍니다.
+        resultHost.innerHTML = '<div class="calc-empty"><strong>총급여를 넣으면 바로 계산됩니다</strong>' +
+          '<p>맨 위 ‘총급여’ 칸에 연봉을 만원 단위로 넣어 주세요. (예: 연봉 5,500만원 → 5,500)</p>' +
+          '<button class="btn btn-ghost" type="button" id="fy-sample">예시 숫자로 채우기</button></div>';
+        const sb = document.getElementById('fy-sample');
+        if (sb) sb.addEventListener('click', function () {
+          const demo = { 'fy-gross': '5,500', 'fy-credit': '1,500', 'fy-debit': '1,200', 'fy-transit': '300', 'fy-rent': '60', 'fy-pension': '300', 'fy-home': '10' };
+          Object.keys(demo).forEach(function (k) { const el = document.getElementById(k); if (el) el.value = demo[k]; });
+          const dep = document.getElementById('fy-dep'); if (dep) dep.value = '1';
+          const ch = document.getElementById('fy-child'); if (ch) ch.value = '1';
+          run();
+        });
         return;
       }
       if (!sent && ctx.track) { sent = true; ctx.track('tool_calculate', { action: 'yearend' }); }
@@ -519,7 +527,7 @@
     const form = h(
       '<div class="calc-form">' +
         '<div class="field"><label for="fy-kwh">이번 달 전기 사용량 <span class="hint">고지서의 사용량</span></label>' +
-          '<div class="input-wrap"><input id="fy-kwh" type="number" inputmode="numeric" min="0" max="3000" step="1" value="350" placeholder="350"><span class="input-unit">kWh</span></div></div>' +
+          '<div class="input-wrap"><input id="fy-kwh" type="number" inputmode="numeric" min="0" max="3000" step="1" placeholder="예: 350"><span class="input-unit">kWh</span></div></div>' +
         '<div class="field"><label>계절 구간</label><div class="switch-row">' +
           '<label><input type="radio" name="fy-season" value="auto" checked><span>자동</span></label>' +
           '<label><input type="radio" name="fy-season" value="other"><span>기타(200·400)</span></label>' +
@@ -545,7 +553,15 @@
       const usage = Math.max(0, Math.min(3000, Number(kwhEl.value) || 0));
       const prev = Number(prevEl.value) || 0;
       const s = season();
-      if (!sent && usage > 0 && ctx.track) { sent = true; ctx.track('tool_calculate', { action: 'electric' }); }
+      if (!usage) {
+        host.innerHTML = '<div class="calc-empty"><strong>이번 달 사용량을 넣으면 바로 계산됩니다</strong>' +
+          '<p>고지서의 사용량(kWh)을 넣어 주세요. 예시로 먼저 보려면 아래 버튼을 누르면 됩니다.</p>' +
+          '<button class="btn btn-ghost" type="button" id="fy-ele-sample">예시 350kWh로 보기</button></div>';
+        const sb = document.getElementById('fy-ele-sample');
+        if (sb) sb.addEventListener('click', function () { kwhEl.value = '350'; run(); });
+        return;
+      }
+      if (!sent && ctx.track) { sent = true; ctx.track('tool_calculate', { action: 'electric' }); }
       const r = eleBill(usage, s);
       host.innerHTML = eleHTML(r, prev, s);
     }
@@ -815,7 +831,7 @@
             ? '<input class="sub-name-input" type="text" maxlength="24" autocomplete="off" placeholder="구독 이름 (예: 웹툰)" aria-label="구독 이름">'
             : '<strong class="sub-name">' + r.name + '</strong><span class="sub-sample">예: ' + subAmt(r.sample) + '원</span>') +
         '</div>' +
-        '<div class="input-wrap sub-amount"><input type="text" inputmode="numeric" autocomplete="off" placeholder="' + (r.custom ? '0' : subAmt(r.sample)) + '" aria-label="월 구독료"><span class="input-unit">원</span></div>' +
+        '<div class="input-wrap sub-amount"><input type="text" inputmode="numeric" autocomplete="off" placeholder="예: ' + (r.custom ? '9,900' : subAmt(r.sample)) + '" aria-label="월 구독료"><span class="input-unit">원</span></div>' +
         '<label class="sub-off"><input type="checkbox"' + (r.unused ? ' checked' : '') + '><span>안 씀</span></label>' +
         (r.custom ? '<button class="sub-del" type="button" aria-label="이 줄 삭제">✕</button>' : '');
 
@@ -1009,7 +1025,8 @@
           moneyField('월 고정·생활 지출', 'fy-free-monthly', '250', '집세·카드·보험') +
         '</div>' +
         moneyField('비상금으로 남겨둘 돈', 'fy-free-buffer', '0', '선택 · 빼고 계산') +
-        '<div class="calc-actions"><button class="btn btn-gold" type="button" id="fy-free-go">바로 계산하기</button></div>' +
+        '<div class="calc-actions"><button class="btn btn-gold" type="button" id="fy-free-go">바로 계산하기</button>' +
+          '<button class="btn btn-ghost" type="button" id="fy-free-sample">예시 숫자로 채우기</button></div>' +
         '<p class="calc-foot">월 지출에는 집세·관리비·카드값·보험료·통신비·식비처럼 매달 반복되는 돈을 넣으세요. 비상금 칸에는 병원비·수리비처럼 갑자기 나갈 돈으로 남겨둘 금액을 넣으면 그만큼을 빼고 계산합니다. 입력값은 저장하지 않습니다.</p>' +
       '</div>'
     );
@@ -1021,9 +1038,6 @@
     const assetsEl = document.getElementById('fy-free-assets');
     const monthlyEl = document.getElementById('fy-free-monthly');
     const bufferEl = document.getElementById('fy-free-buffer');
-    assetsEl.value = '3,000';
-    monthlyEl.value = '250';
-    bufferEl.value = '0';
 
     const fields = [assetsEl, monthlyEl, bufferEl];
     const getNum = (el) => {
@@ -1056,11 +1070,16 @@
       run();
       if (!monthlyEl.value.trim()) {
         monthlyEl.focus();
-        if (ctx.toast) ctx.toast('월 고정·생활 지출을 먼저 입력해 주세요. (예: 250만원 → 250)');
-        resultHost.innerHTML = '<div class="calc-empty"><strong>월 지출을 먼저 넣어 주세요</strong>' +
-          '<p>집세·카드·보험·식비처럼 매달 나가는 돈을 만원 단위로 넣으면 바로 계산됩니다.</p></div>';
         return;
       }
+      scrollToResult();
+    });
+
+    document.getElementById('fy-free-sample').addEventListener('click', function () {
+      assetsEl.value = '3,000';
+      monthlyEl.value = '250';
+      bufferEl.value = '0';
+      run();
       scrollToResult();
     });
 

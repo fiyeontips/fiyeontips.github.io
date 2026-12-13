@@ -15,7 +15,9 @@
     solChecks: {},
     solQuery: '',
     site: null,
-    activeCat: 'quiz',
+    activeCat: 'all',
+    scope: 'soon',           // soon(3일 내 마감) | all(전체) | cat(카테고리)
+    prevView: null,          // 검색·찜을 열기 전 화면(지우면 되돌아갈 곳)
     query: '',
     favOnly: false,
     sort: 'deadline',
@@ -60,6 +62,21 @@
     if (!iso) return '';
     const d = String(iso).slice(0, 10);
     return d.slice(5).replace('-', '/') + ' ' + (d === today() ? '확인' : '등록');
+  }
+  // 특가의 checkedAt 은 '가격을 확인한 날짜'입니다. 오늘이 아니어도 '등록'이 아니라 '확인'으로 적습니다.
+  function priceStamp(iso) {
+    if (!iso) return '';
+    return '가격 ' + String(iso).slice(5, 10).replace('-', '/') + ' 확인';
+  }
+  function daysSince(iso) {
+    const d = parseYmd(String(iso || '').slice(0, 10));
+    if (!d) return null;
+    return Math.round((parseYmd(today()) - d) / 86400000);
+  }
+  // 확인일이 3일을 넘은 항목은 카드에서 바로 알아볼 수 있게 표시합니다.
+  function staleMark(iso) {
+    const n = daysSince(iso);
+    return n !== null && n > 3 ? '재확인 전' : '';
   }
 
   function loadFavs() {
@@ -249,18 +266,30 @@
     return activeItems().filter((it) => it.cat === id).length;
   }
 
-  function soonCount() {
+  function soonItems() {
     return activeItems().filter((it) => {
       const d = daysLeft(it.deadline);
       return d !== null && d >= 0 && d <= 3;
-    }).length;
+    });
   }
+  function soonCount() { return soonItems().length; }
 
   function filtered() {
     let list = activeItems();
     const q = state.query.trim().toLowerCase();
-    if (!q && !state.favOnly && state.activeCat !== 'all') list = list.filter((it) => it.cat === state.activeCat);
-    if (state.favOnly) list = list.filter((it) => state.favs.has(it.id));
+    // 한 번에 한 조건만 씁니다: 검색 > 찜 > 3일 내 마감 > 카테고리.
+    // (예전에는 찜과 카테고리가 겹쳐 '찜 4건'인데 화면엔 2건이 나오는 식으로 숫자가 어긋났습니다.)
+    if (state.favOnly) {
+      list = list.filter((it) => state.favs.has(it.id));
+    } else if (!q) {
+      if (state.scope === 'soon') {
+        const ids = new Set(soonItems().map((it) => it.id));
+        list = list.filter((it) => ids.has(it.id));
+        if (state.activeCat !== 'all') list = list.filter((it) => it.cat === state.activeCat);
+      } else if (state.scope === 'cat' && state.activeCat !== 'all') {
+        list = list.filter((it) => it.cat === state.activeCat);
+      }
+    }
     if (q) {
       const words = q.split(/\s+/).filter(Boolean);
       list = list.filter((it) => {
@@ -311,6 +340,8 @@
   function renderTools() {
     if (!state.site) return;
     const grid = $('#toolGrid');
+    const tc = $('#toolsCount');
+    if (tc) tc.textContent = state.site.tools.length + '종';
     grid.innerHTML = state.site.tools.map((t) => (
       '<button class="tool-card" type="button" data-tool="' + esc(t.id) + '">' +
         '<span class="tool-emoji" aria-hidden="true">' + esc(t.emoji) + '</span>' +
@@ -361,16 +392,20 @@
 
   function renderTabs() {
     const nav = $('#tabs');
+    if (!nav) return;
     const visible = state.categories.filter((c) => c.id === 'all' || catCount(c.id) > 0);
     nav.innerHTML = visible.map((c) => {
       const n = catCount(c.id);
       const label = (c.emoji ? c.emoji + ' ' : '') + c.name;
-      const on = state.activeCat === c.id;
+      // 칩은 '카테고리'만 나타냅니다. 3일 내 마감·검색·찜처럼 칩이 아닌 상태는 위 필터 줄에 적습니다.
+      const filtering = !!state.query.trim() || state.favOnly;
+      const on = !filtering && (state.scope === 'cat' ? state.activeCat === c.id : (state.scope === 'all' && c.id === 'all'));
       return '<button class="tab" type="button" data-cat="' + esc(c.id) + '"' +
         ' aria-pressed="' + (on ? 'true' : 'false') + '" aria-selected="' + (on ? 'true' : 'false') + '">' +
         esc(label) + '<span class="tab-n">' + n + '</span></button>';
     }).join('');
-    const activeBtn = nav.querySelector('[data-cat="' + CSS.escape(state.activeCat) + '"]');
+    const filtering = !!state.query.trim() || state.favOnly;
+    const activeBtn = filtering ? null : nav.querySelector('[data-cat="' + CSS.escape(state.activeCat === 'all' && state.scope === 'soon' ? 'all' : state.activeCat) + '"]');
     if (activeBtn) {
       const navRect = nav.getBoundingClientRect();
       const btnRect = activeBtn.getBoundingClientRect();
@@ -378,6 +413,17 @@
         nav.scrollLeft += (btnRect.left - navRect.left) - (navRect.width - btnRect.width) / 2;
       }
     }
+    renderTabsHint();
+  }
+
+  // 칩이 화면 폭을 넘을 때만 '옆으로 밀기' 힌트를 보여 줍니다.
+  function renderTabsHint() {
+    const nav = $('#tabs');
+    const hint = $('#tabsHint');
+    if (!nav || !hint) return;
+    const over = nav.scrollWidth - nav.clientWidth > 8;
+    hint.hidden = !over;
+    nav.classList.toggle('is-scrollable', over);
   }
 
   /* ------------------------------ 카드 ------------------------------ */
@@ -429,7 +475,7 @@
         '<div class="pbadges">' +
           '<span class="pbadge" data-cat="' + esc(it.cat) + '">' + esc((c.emoji ? c.emoji + ' ' : '') + c.name) + '</span>' +
           (rocket ? '<span class="pbadge pbadge-soft">로켓배송</span>' : '') +
-          (it.checkedAt ? '<span class="pbadge pbadge-date">' + (it.checkedAt.slice(0, 10) === today() ? '가격 ' : '') + esc(dateStamp(it.checkedAt)) + '</span>' : '') +
+          (it.checkedAt ? '<span class="pbadge pbadge-date">' + esc(priceStamp(it.checkedAt)) + '</span>' : '') +
         '</div>' +
         '<h3>' + esc(it.title) + '</h3>' +
         '<div class="pprice"><strong>' + esc(it.value || '') + '</strong>' +
@@ -472,7 +518,8 @@
         thumb +
       '</div>' +
       '<div class="card-foot">' +
-        '<span class="card-src"><b>' + esc(it.source || '') + '</b>' + (it.checkedAt ? ' · ' + esc(dateStamp(it.checkedAt)) : '') + '</span>' +
+        '<span class="card-src"><b>' + esc(it.source || '') + '</b>' + (it.checkedAt ? ' · ' + esc(dateStamp(it.checkedAt)) : '') +
+          (staleMark(it.checkedAt) ? ' <em class="src-stale">' + esc(staleMark(it.checkedAt)) + '</em>' : '') + '</span>' +
         '<span class="card-actions">' +
           '<button class="heart" type="button" data-heart="' + esc(it.id) + '" aria-pressed="' + fav + '" aria-label="' + esc(it.title) + ' 찜하기">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.9 13.6a4.7 4.7 0 0 1 0-6.7 4.9 4.9 0 0 1 6.8 0l.3.3.3-.3a4.9 4.9 0 0 1 6.8 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>' +
@@ -499,13 +546,27 @@
     const sec = $('#deals');
     if (!list.length) { if (sec) sec.hidden = true; return; }
     if (sec) sec.hidden = false;
+
+    // 제목·부제·건수를 데이터의 가격 확인일에서 계산합니다. 오늘 확인 건이 아니면 '오늘'이라고 쓰지 않습니다.
+    const allToday = list.every((it) => String(it.checkedAt || '').slice(0, 10) === today());
+    const newest = list.map((it) => String(it.checkedAt || '').slice(0, 10)).sort().pop() || '';
+    $('#dealsTitleText').textContent = allToday ? '오늘 확인한 특가·생필품' : '최근 확인한 특가·생필품';
+    const cnt = $('#dealCount');
+    if (cnt) cnt.textContent = list.length + '건';
+    const desc = $('#dealDesc');
+    if (desc) {
+      desc.textContent = allToday
+        ? '오늘(' + today().slice(5).replace('-', '/') + ') 확인한 가격 그대로 · 결제 전 한 번 더 확인'
+        : '카드의 가격 확인일(' + (newest ? newest.slice(5).replace('-', '/') : '-') + ') 기준 · 결제 전 한 번 더 확인';
+    }
+
     // 첫 화면을 1화면으로 유지하려고 기본은 3건만, 나머지는 [전체 보기]로 펼칩니다.
     const show = state.dealsExpanded ? list : list.slice(0, 3);
     grid.innerHTML = show.map(pcardHTML).join('');
     const more = $('#dealMore');
     if (more) {
       more.hidden = list.length <= 3;
-      more.textContent = state.dealsExpanded ? '특가 접기 ↑' : '특가 ' + list.length + '건 전체 보기 →';
+      more.textContent = state.dealsExpanded ? '특가 접기 ↑' : '특가·생필품 ' + list.length + '건 전체 보기 →';
       more.setAttribute('aria-expanded', String(state.dealsExpanded));
     }
     $$('[data-expand-deals]').forEach((b) => { b.hidden = list.length <= 3 && !state.dealsExpanded; });
@@ -520,6 +581,27 @@
     tools: '#panel-tools',
     solutions: '#panel-solutions'
   };
+  // 주소 해시 — 새로고침·공유·뒤로가기에서 같은 화면이 열리게 합니다.
+  const PANEL_HASH = { deals: '#deals', list: '#ending', tools: '#tools', solutions: '#solutions' };
+
+  function panelHash() {
+    if (state.panel === 'list') {
+      if (state.query.trim() || state.favOnly) return '#ending';
+      if (state.scope === 'soon') return '#ending';
+      if (state.scope === 'cat' && state.activeCat !== 'all') return '#' + state.activeCat;
+      return '#all';
+    }
+    return PANEL_HASH[state.panel] || '#deals';
+  }
+
+  function setUrlHash(hash, push) {
+    if (!hash) return;
+    const url = location.pathname + location.search + hash;
+    try {
+      if (push && location.hash !== hash) history.pushState(null, '', url);
+      else if (location.hash !== hash) history.replaceState(null, '', url);
+    } catch (_) {}
+  }
 
   function headerHeight() {
     const h = $('.site-header');
@@ -590,6 +672,8 @@
     // 패널을 열기 전에 그린 탭은 폭이 0이라 활성 칩을 가운데로 못 옴깁니다. 패널을 연 뒤 다시 그립니다.
     if (key === 'list' && $('#tabs')) requestAnimationFrame(renderTabs);
     syncHeaderVar();
+    // 주소에도 지금 보고 있는 탭을 남깁니다(탭 클릭은 push, 자동 복원은 replace).
+    if (o.hash !== false) setUrlHash(o.hash || panelHash(), o.push === true);
     if (o.scroll === false) return;
     requestAnimationFrame(() => {
       if (o.scroll) scrollToHashEl(o.scroll);
@@ -604,46 +688,59 @@
   }
 
   // 목록 패널 안에서 카테고리만 바꿀 때(탭 전환 없이)
-  function selectCat(id) {
-    state.activeCat = id;
-    state.favOnly = false;
+  function clearSearchInput() {
     state.query = '';
     const q = $('#q');
     if (q) q.value = '';
     const qc = $('#qClear');
     if (qc) qc.hidden = true;
-    $('#activeFilter').hidden = true;
+  }
+
+  function selectCat(id) {
+    const hadQuery = !!state.query.trim();
+    const catName = id === 'all' ? '전체' : catOf(id).name;
+    state.scope = id === 'all' ? 'all' : 'cat';
+    state.activeCat = id;
+    state.favOnly = false;
+    state.prevView = null;
+    // 검색 중에 칩을 누르면 검색어를 말없이 지우지 않고, 무엇이 바뀌었는지 알려 줍니다.
+    if (hadQuery) { clearSearchInput(); toast('검색어를 지우고 ‘' + catName + '’ 목록을 열었어요.'); }
     renderList();
     state.listRendered = true;
+    if (state.panel !== 'list') setPanel('list', { push: true });
+    else setUrlHash(panelHash(), true);
   }
 
   // 목록으로 이동해 카테고리를 고릅니다(시즌 카드·모달 CTA·목록 안내에서).
   function setTab(id) {
     if (DEAL_CATS.indexOf(id) >= 0) {
-      setPanel('deals', { scroll: '#deals' });
+      setPanel('deals', { scroll: '#deals', push: true });
       return;
     }
-    state.activeCat = id || 'all';
+    if (!id || id === 'list' || id === 'ending') {
+      state.scope = 'soon';
+      state.activeCat = 'all';
+    } else if (id === 'all') {
+      state.scope = 'all';
+      state.activeCat = 'all';
+    } else {
+      state.scope = 'cat';
+      state.activeCat = id;
+    }
     state.favOnly = false;
-    state.query = '';
-    const q = $('#q');
-    if (q) q.value = '';
-    const qc = $('#qClear');
-    if (qc) qc.hidden = true;
-    $('#activeFilter').hidden = true;
+    state.prevView = null;
+    clearSearchInput();
     renderList();
     state.listRendered = true;
-    setPanel('list', { scroll: '#listHead' });
+    setPanel('list', { scroll: '#listHead', push: true });
   }
 
   // 검색 결과로 이동(입력할 때마다 결과가 보이는 자리로)
   function goSearchResults() {
-    state.activeCat = 'all';
     state.favOnly = false;
-    $('#activeFilter').hidden = true;
     renderList();
     state.listRendered = true;
-    setPanel('list', { scroll: false });
+    setPanel('list', { scroll: false, push: false });
     const head = $('#listHead');
     if (!head) return;
     const top = head.getBoundingClientRect().top;
@@ -657,42 +754,61 @@
     let raw = String(location.hash || '').replace(/^#/, '');
     try { raw = decodeURIComponent(raw); } catch (_) {}
     if (!raw || raw === 'top') {
-      setPanel('deals', { scroll: false });
+      setPanel('deals', { scroll: false, hash: false });
+      return true;
+    }
+    // 개별 계산기 딥링크 — #tool-yearend 처럼 공유하면 그 계산기가 바로 열립니다.
+    if (raw.indexOf('tool-') === 0) {
+      const toolId = raw.slice(5);
+      setPanel('tools', { scroll: false, hash: false });
+      if (toolId) setTimeout(function () { openTool(toolId, { hash: false }); }, 30);
       return true;
     }
     if (raw === 'solutions' || raw.indexOf('solutions-') === 0) {
-      setPanel('solutions', { scroll: false });
+      setPanel('solutions', { scroll: false, hash: false });
       if (state.solutionsLoaded) setTimeout(scrollToSolutionHash, initial ? 80 : 0);
       else state.pendingSolHash = true;
       return true;
     }
     if (raw === 'calculators' || raw === 'tools') {
-      setPanel('tools', { scroll: false });
+      setPanel('tools', { scroll: false, hash: false });
       scrollToHashEl(raw === 'calculators' ? '#calculators' : '#tools');
       return true;
     }
     if (raw === 'deals' || raw === 'essentials') {
-      setPanel('deals', { scroll: false });
+      setPanel('deals', { scroll: false, hash: false });
       scrollToHashEl('#deals');
       return true;
     }
-    if (raw === 'all' || raw === 'cards' || raw === 'quiz' || raw === 'trial' || raw === 'guide' || raw === 'deal' || raw === 'list') {
-      const cat = (raw === 'cards' || raw === 'list') ? 'all' : raw;
-      state.activeCat = cat;
+    if (raw === 'ending' || raw === 'soon') {
+      state.scope = 'soon';
+      state.activeCat = 'all';
+      state.favOnly = false;
       renderList();
       state.listRendered = true;
-      setPanel('list', { scroll: false });
+      setPanel('list', { scroll: false, hash: false });
+      requestAnimationFrame(() => scrollToHashEl('#listHead', -2));
+      return true;
+    }
+    if (raw === 'all' || raw === 'cards' || raw === 'list' || raw === 'quiz' || raw === 'trial' || raw === 'guide' || raw === 'deal') {
+      const cat = (raw === 'cards' || raw === 'list') ? 'all' : raw;
+      state.activeCat = cat;
+      state.scope = cat === 'all' ? 'all' : 'cat';
+      state.favOnly = false;
+      renderList();
+      state.listRendered = true;
+      setPanel('list', { scroll: false, hash: false });
       requestAnimationFrame(() => scrollToHashEl('#listHead', -2));
       return true;
     }
     const item = state.items.find((it) => it.id === raw);
     if (item) {
-      if (DEAL_CATS.indexOf(item.cat) >= 0) setPanel('deals', { scroll: false });
-      else { state.activeCat = item.cat; renderList(); state.listRendered = true; setPanel('list', { scroll: false }); }
-      openItem(item.id);
+      if (DEAL_CATS.indexOf(item.cat) >= 0) setPanel('deals', { scroll: false, hash: false });
+      else { state.activeCat = item.cat; state.scope = 'cat'; renderList(); state.listRendered = true; setPanel('list', { scroll: false, hash: false }); }
+      openItem(item.id, { hash: false });
       return true;
     }
-    setPanel('deals', { scroll: false });
+    setPanel('deals', { scroll: false, hash: false });
     return false;
   }
 
@@ -704,8 +820,20 @@
       const b = e.target.closest('[data-panel]');
       if (!b) return;
       if (state.panel === b.dataset.panel) { scrollToPanel(); return; }
-      setPanel(b.dataset.panel);
-      if (b.dataset.panel === 'list' && !state.listRendered) { renderList(); state.listRendered = true; }
+      const key = b.dataset.panel;
+      // 탭을 옮기면 검색은 끝난 것으로 보고 검색어를 지웁니다(남은 검색어가 화면과 어긋나지 않게).
+      if (state.query.trim() || state.prevView) { clearSearchInput(); state.prevView = null; }
+      if (key === 'list') {
+        // '3일마감' 탭은 3일 내 마감 건만, 전체 목록은 목록 안 [전체 보기]로 엽니다.
+        state.scope = 'soon';
+        state.activeCat = 'all';
+        state.favOnly = false;
+        state.prevView = null;
+        clearSearchInput();
+        renderList();
+        state.listRendered = true;
+      }
+      setPanel(key, { push: true });
     });
     bar.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -725,70 +853,166 @@
     });
   }
 
+  function matchWords(hay, words) { return words.every((w) => hay.indexOf(w) >= 0); }
+
+  // 검색은 특가·경품·가이드(항목)와 계산기·해결책을 함께 봅니다.
+  // (그래서 안내 문구에도 범위를 그대로 적습니다.)
+  function searchExtras(q) {
+    const words = String(q).toLowerCase().split(/\s+/).filter(Boolean);
+    const tools = ((state.site && state.site.tools) || []).filter((t) => matchWords(
+      [t.title, t.desc, t.badge, (t.dealTags || []).join(' ')].join(' ').toLowerCase(), words));
+    const sols = state.solutions.filter((s) => !solStatus(s).hidden && solMatches(s, String(q).toLowerCase()));
+    if (!tools.length && !sols.length) return { html: '', tools: 0, sols: 0 };
+    let html = '<section class="search-extra" aria-label="계산기·해결책 검색 결과">';
+    if (tools.length) {
+      html += '<h3 class="se-h"><span aria-hidden="true">🧮</span> 계산기 ' + tools.length + '개</h3><div class="se-list">' +
+        tools.map((t) => '<button class="se-item" type="button" data-open-tool="' + esc(t.id) + '">' +
+          '<span class="se-em" aria-hidden="true">' + esc(t.emoji) + '</span>' +
+          '<span class="se-tx"><b>' + esc(t.title) + '</b><span>' + esc(t.desc) + '</span></span>' +
+          '<span class="se-go" aria-hidden="true">→</span></button>').join('') + '</div>';
+    }
+    if (sols.length) {
+      html += '<h3 class="se-h"><span aria-hidden="true">💡</span> 해결책 ' + sols.length + '건</h3><div class="se-list">' +
+        sols.slice(0, 4).map((s) => '<button class="se-item" type="button" data-sol-jump="' + esc(s.id) + '">' +
+          '<span class="se-em" aria-hidden="true">' + esc(s.emoji || '💡') + '</span>' +
+          '<span class="se-tx"><b>' + esc(s.topic || s.title || '') + '</b><span>' + esc(s.summary || '') + '</span></span>' +
+          '<span class="se-go" aria-hidden="true">→</span></button>').join('') + '</div>';
+    }
+    html += '</section>';
+    return { html: html, tools: tools.length, sols: sols.length };
+  }
+
+  // 0건 화면 — 다음에 누를 것을 반드시 둘니다(초기화·추천 검색어·다른 탭).
+  function emptyHTML(q) {
+    const total = activeItems().length;
+    if (state.favOnly) {
+      return '<div class="empty"><strong>찜한 항목이 아직 없어요</strong>' +
+        '<p>카드의 하트를 누르면 여기에 모입니다.</p>' +
+        '<div class="empty-acts"><button class="detail-btn" type="button" data-empty="deals">오늘 특가 보기</button>' +
+          '<button class="detail-btn ghost" type="button" data-empty="all">전체 ' + total + '건 보기</button></div></div>';
+    }
+    if (q) {
+      const sugs = ['가습기', '연말정산', '전기요금', '실업급여', '고향사랑'];
+      return '<div class="empty"><strong>‘' + esc(q) + '’ 검색 결과가 없어요</strong>' +
+        '<p>검색은 특가·생필품·경품·가이드와 계산기·해결책까지 함께 봅니다. 검색어를 줄이거나 아래에서 다시 찾아보세요.</p>' +
+        '<div class="empty-sugs"><span>추천 검색어</span>' +
+          sugs.map((s) => '<button type="button" data-sug="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>' +
+        '<div class="empty-acts">' +
+          '<button class="detail-btn" type="button" data-empty="clear">검색어 지우기</button>' +
+          '<button class="detail-btn ghost" type="button" data-empty="tools">계산기에서 찾기</button>' +
+          '<button class="detail-btn ghost" type="button" data-empty="solutions">해결책에서 찾기</button>' +
+          '<button class="detail-btn ghost" type="button" data-empty="deals">특가 보기</button>' +
+        '</div></div>';
+    }
+    return '<div class="empty"><strong>' + (state.scope === 'soon' ? '3일 안에 마감하는 항목이 없어요' : '이 목록에 항목이 없어요') + '</strong>' +
+      '<p>' + (state.scope === 'soon'
+        ? '전체 ' + total + '건에는 마감일이 더 남은 항목이 있습니다.'
+        : '다른 카테고리를 눌러 보세요.') + '</p>' +
+      '<div class="empty-acts"><button class="detail-btn" type="button" data-empty="all">전체 ' + total + '건 보기</button></div></div>';
+  }
+
+  // 지금 화면이 '무엇으로 걸러져 있는지'를 목록 위에 한 줄로 보여 줍니다.
+  function updateFilterBar() {
+    const bar = $('#activeFilter');
+    if (!bar) return;
+    const txt = $('#activeFilterText');
+    const btn = $('#activeFilterClear');
+    let text = '';
+    let label = '';
+    if (state.favOnly) { text = '찜한 항목만 보고 있어요'; label = '해제'; }
+    else if (state.query.trim()) { text = '검색 중 — ‘' + state.query.trim() + '’'; label = '검색 지우기'; }
+    else if (state.scope === 'soon') { text = '3일 내 마감만 보고 있어요 · 전체 ' + activeItems().length + '건'; label = '전체 보기'; }
+    bar.hidden = !text;
+    if (txt) txt.textContent = text;
+    if (btn) {
+      btn.textContent = label || '해제';
+      btn.dataset.action = state.favOnly ? 'unfav' : (state.query.trim() ? 'clear' : 'all');
+    }
+  }
+
   function renderList() {
     const list = filtered();
     const cards = $('#cards');
-    const cat = state.activeCat === 'all' ? { name: '전체' } : catOf(state.activeCat);
     const q = state.query.trim();
-    $('#listTitle').textContent = q ? '‘' + q + '’ 검색 결과' : (state.favOnly ? '찜한 항목' : cat.name);
+    const cat = state.activeCat === 'all' ? { name: '전체' } : catOf(state.activeCat);
+
+    let title;
+    if (q) title = '‘' + q + '’ 검색 결과';
+    else if (state.favOnly) title = '찜한 항목';
+    else if (state.scope === 'soon') title = '3일 내 마감';
+    else if (state.scope === 'cat') title = cat.name;
+    else title = '전체';
+    $('#listTitle').textContent = title;
     $('#listCount').textContent = list.length + '건';
     cards.setAttribute('aria-busy', 'false');
 
-    if (!list.length) {
-      cards.innerHTML = '<div class="empty"><strong>' +
-        (state.favOnly ? '찜한 항목이 아직 없어요' : '조건에 맞는 항목이 없어요') + '</strong>' +
-        '<p>' + (state.favOnly ? '카드의 하트를 누르면 여기에 모입니다.' : '검색어를 줄이거나 다른 카테고리를 눌러 보세요.') + '</p></div>';
+    const extras = q ? searchExtras(q) : { html: '', tools: 0, sols: 0 };
+
+    if (!list.length && !extras.tools && !extras.sols) {
+      cards.innerHTML = emptyHTML(q);
     } else {
-      // 마감일이 확인된 항목을 먼저 보여 주고, 날짜가 없는 항목은 구분선 아래로 모읍니다.
-      // (특가·생필품은 날짜 대신 '가격 변동'으로 다루므로 이 분리 대상이 아닙니다.)
-      const dated = [];
-      const undated = [];
-      list.forEach((it) => {
-        if (DEAL_CATS.indexOf(it.cat) >= 0 || parseYmd(it.deadline)) dated.push(it);
-        else undated.push(it);
-      });
-      if (!undated.length || !dated.length) {
-        cards.innerHTML = list.map(cardHTML).join('');
-      } else {
-        cards.innerHTML = dated.map(cardHTML).join('') +
-          '<div class="list-divider" role="separator"><span>마감일 미확인 ' + undated.length + '건</span>' +
-            '<small>마감일이 확인된 항목 다음에 모았습니다 · 신청 전 원문에서 마감일 확인</small></div>' +
-          undated.map(cardHTML).join('');
+      let body = '';
+      if (list.length) {
+        // 마감일이 확인된 항목을 먼저 보여 주고, 날짜가 없는 항목은 구분선 아래로 모읍니다.
+        const dated = [];
+        const undated = [];
+        list.forEach((it) => {
+          if (DEAL_CATS.indexOf(it.cat) >= 0 || parseYmd(it.deadline)) dated.push(it);
+          else undated.push(it);
+        });
+        if (!undated.length || !dated.length) {
+          body = list.map(cardHTML).join('');
+        } else {
+          body = dated.map(cardHTML).join('') +
+            '<div class="list-divider" role="separator"><span>마감일 미확인 ' + undated.length + '건</span>' +
+              '<small>마감일이 확인된 항목 다음에 모았습니다 · 신청 전 원문에서 마감일 확인</small></div>' +
+            undated.map(cardHTML).join('');
+        }
       }
+      cards.innerHTML = extras.html + body;
     }
 
     // 제목 아래 한 줄: 이 숫자를 어떻게 셌는지 화면에서 바로 보이게 합니다.
     const sub = $('#listSub');
     if (sub) {
+      const total = activeItems().length;
+      const toolsN = ((state.site && state.site.tools) || []).length;
+      const solsN = state.solutions.filter((s) => !solStatus(s).hidden).length;
       if (q) {
-        sub.innerHTML = '전체 ' + activeItems().length + '건에서 찾은 결과 · 특가·경품·가이드 모두 포함';
+        const bits = [];
+        if (list.length) bits.push('특가·경품·가이드 ' + list.length + '건');
+        if (extras.tools) bits.push('계산기 ' + extras.tools + '개');
+        if (extras.sols) bits.push('해결책 ' + extras.sols + '건');
+        sub.innerHTML = '항목 ' + total + ' · 계산기 ' + toolsN + ' · 해결책 ' + solsN + '에서 찾음 — ' + (bits.join(', ') || '결과 없음');
       } else if (state.favOnly) {
-        sub.innerHTML = '이 기기에 저장된 찜 목록입니다.';
-      } else if (state.activeCat === 'quiz') {
-        const soon3 = soonCount();
-        const noDl = activeItems().filter((it) => it.cat === 'quiz' && !parseYmd(it.deadline)).length;
-        sub.innerHTML = '<b>3일 내 마감 ' + soon3 + '건</b>부터 · 경품·퀴즈 전체 ' + catCount('quiz') + '건 · 마감일 미확인 ' + noDl + '건은 맨 아래';
-      } else if (state.activeCat === 'all') {
-        sub.innerHTML = '특가 ' + catCount('deal') + ' · 생필품 ' + catCount('essentials') + ' · 경품 ' + catCount('quiz') + ' · 가이드 ' + catCount('guide') + ' (마감 지난 건 제외)';
+        sub.innerHTML = '이 기기에 저장된 찜 목록입니다 · 상단 하트를 다시 누르면 원래 화면으로 돌아갑니다.';
+      } else if (state.scope === 'soon') {
+        sub.innerHTML = '<b>' + today().slice(5).replace('-', '/') + ' 기준 3일 내 마감 ' + list.length + '건</b> · 전체 ' + total + '건 중 · 마감일 미확인 건은 [전체 보기]에서';
+      } else if (state.scope === 'cat') {
+        sub.innerHTML = '‘' + esc(cat.name) + '’ ' + list.length + '건 · 확인일이 3일 넘은 카드는 확인일을 함께 표시합니다.';
       } else {
-        sub.innerHTML = '마감이 지난 건은 자동으로 숨깁니다 · 총 ' + activeItems().length + '건 기준';
+        sub.innerHTML = '특가·생필품 ' + (catCount('deal') + catCount('essentials')) + ' · 경품 ' + catCount('quiz') +
+          ' · 가이드 ' + catCount('guide') + ' = 전체 ' + total + '건 (마감 지난 건 제외)';
       }
     }
 
     const total = state.items.length;
     const hidden = total - activeItems().length;
     const note = $('#hiddenNote');
-    if (hidden > 0) {
-      note.hidden = false;
-      note.textContent = '마감이 지난 ' + hidden + '건은 목록에서 자동으로 숨겼습니다.';
-    } else {
-      note.hidden = true;
+    if (note) {
+      if (hidden > 0) {
+        note.hidden = false;
+        note.textContent = '마감이 지난 ' + hidden + '건은 목록에서 자동으로 숨겼습니다.';
+      } else {
+        note.hidden = true;
+      }
     }
 
     // 쿠팡 파트너스 링크가 보이는 목록에서만 공식 고지 문구를 목록 바로 위에 띄웁니다.
     const affLine = $('#listAff');
     if (affLine) affLine.hidden = !list.some((it) => DEAL_CATS.indexOf(it.cat) >= 0 && it.url);
 
+    updateFilterBar();
     renderTabs();
     syncFavBtn();
   }
@@ -835,6 +1059,56 @@
   function bindListEvents() {
     bindCardEvents($('#cards'));
     bindCardEvents($('#dealGrid'));
+    const cards = $('#cards');
+    if (cards && !cards.dataset.extraBound) {
+      cards.dataset.extraBound = '1';
+      cards.addEventListener('click', (e) => {
+        const tool = e.target.closest('[data-open-tool]');
+        if (tool) { openTool(tool.dataset.openTool); return; }
+        const sol = e.target.closest('[data-sol-jump]');
+        if (sol) { goSolution(sol.dataset.solJump); return; }
+        const sug = e.target.closest('[data-sug]');
+        if (sug) {
+          const q = $('#q');
+          if (q) { q.value = sug.dataset.sug; state.query = sug.dataset.sug; }
+          const qc = $('#qClear'); if (qc) qc.hidden = false;
+          renderList();
+          return;
+        }
+        const act = e.target.closest('[data-empty]');
+        if (!act) return;
+        const kind = act.dataset.empty;
+        if (kind === 'clear') { restoreSearchView(); }
+        else if (kind === 'all') { state.scope = 'all'; state.activeCat = 'all'; renderList(); setUrlHash(panelHash(), true); }
+        else if (kind === 'deals') { setPanel('deals', { scroll: '#deals', push: true }); }
+        else if (kind === 'tools') { setPanel('tools', { push: true }); }
+        else if (kind === 'solutions') { setPanel('solutions', { push: true }); }
+      });
+    }
+  }
+
+  // 찜 보기를 닫으면 찜을 열기 전 화면(탭·카테고리)으로 돌아갑니다.
+  function exitFav() {
+    state.favOnly = false;
+    const pv = state.prevView;
+    state.prevView = null;
+    if (pv) { state.scope = pv.scope; state.activeCat = pv.activeCat; }
+    else { state.scope = 'all'; state.activeCat = 'all'; }
+    renderList();
+    if (pv && pv.panel && pv.panel !== state.panel) setPanel(pv.panel, { push: true });
+    else setUrlHash(panelHash(), true);
+    syncFavBtn();
+  }
+
+  // 검색을 지우면 검색 전 화면으로 돌아갑니다(원래 탭 유지).
+  function restoreSearchView() {
+    const pv = state.prevView;
+    state.prevView = null;
+    clearSearchInput();
+    if (pv) { state.scope = pv.scope; state.activeCat = pv.activeCat; }
+    renderList();
+    if (pv && pv.panel && pv.panel !== state.panel) setPanel(pv.panel, { push: true });
+    else setUrlHash(panelHash(), true);
   }
 
   // 제휴 링크 복사 — 값은 이 기기 클립보드로만 들어갑니다.
@@ -966,9 +1240,9 @@
     return '<section class="deal-section" aria-label="관련 특가">' +
       '<div class="deal-head"><span class="ds-kicker">제휴</span><h3>' +
         (usedFallback ? '오늘 확인한 특가' : '관련 특가') + '</h3></div>' +
+      '<p class="ds-note">' + esc(AFF_NOTICE) + ' 구매 가격은 같고, 가격·재고는 확인 날짜 이후 바뀔 수 있습니다.</p>' +
       deals.map((d) => dealCardHTML(d, o.placement || (o.fallback ? 'tool' : 'guide'))).join('') +
       '<button class="ds-more" type="button" data-tab="deal">특가 전체 보기 →</button>' +
-      '<p class="ds-note">' + esc(AFF_NOTICE) + ' 구매 가격은 같고, 가격·재고는 확인 날짜 이후 바뀔 수 있습니다.</p>' +
     '</section>';
   }
 
@@ -1048,6 +1322,7 @@
     if (!deals.length) return '';
     return '<div class="sol-deal">' +
       '<div class="sol-deal-head"><span class="ds-kicker">제휴</span><span>관련 특가</span></div>' +
+      '<p class="sol-aff">' + esc(AFF_NOTICE) + '</p>' +
       deals.map(function (d) {
         return '<a class="deal-card" href="' + esc(d.url) + '" target="_blank" rel="sponsored noopener noreferrer"' +
           ' data-affiliate="' + esc(d.id) + '" data-affiliate-name="' + esc(d.title) + '" data-affiliate-placement="solutions">' +
@@ -1057,7 +1332,6 @@
           '<span class="dc-go" aria-hidden="true">보기 ↗</span>' +
         '</a>';
       }).join('') +
-      '<p class="sol-aff">' + esc(AFF_NOTICE) + '</p>' +
     '</div>';
   }
 
@@ -1077,7 +1351,7 @@
     }).join('');
     const links = (s.links || []).filter(function (l) { return l && l.url; }).map(function (l) {
       return '<a class="sol-link' + (l.primary ? ' is-primary' : '') + '" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' +
-        esc(l.name) + '</a>';
+        esc(l.name) + ' <span aria-hidden="true">↗</span></a>';
     }).join('');
     const checked = s.checkedAt ? s.checkedAt.slice(5).replace('-', '/') + ' 기준' : '';
 
@@ -1128,6 +1402,8 @@
       return;
     }
     const all = solSorted().filter(function (s) { return !solStatus(s).hidden; });
+    const sc = $('#solsCount');
+    if (sc) sc.textContent = all.length + '개';
     const q = state.solQuery.trim().toLowerCase();
     const list = all.filter(function (s) { return solMatches(s, q); });
     renderSolTopics(all);
@@ -1437,10 +1713,12 @@
     if (state.lastFocus && state.lastFocus.focus) {
       try { state.lastFocus.focus({ preventScroll: true }); } catch (_) {}
     }
-    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    // 상세를 닫으면 지금 보고 있는 탭의 주소로 돌립니다(탭·새로고침·공유 유지).
+    if (location.hash) setUrlHash(panelHash(), false);
   }
 
-  function openItem(id) {
+  function openItem(id, opts) {
+    const o = opts || {};
     const it = state.items.find((x) => x.id === id);
     if (!it) { toast('항목을 찾지 못했어요.'); return; }
     openModalShell((catOf(it.cat).emoji || '') + ' ' + catOf(it.cat).name, it.title);
@@ -1484,7 +1762,9 @@
       parts.push('<div class="m-links">' + it.links.map((l) =>
         '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">↗ ' + esc(l.name) + '</a>').join('') + '</div>');
     }
-    parts.push('<div class="m-meta"><span>출처 ' + esc(it.source || '-') + '</span><span>' + (it.checkedAt === today() ? '확인 ' : '등록 ') + esc(it.checkedAt || '-') + '</span>' +
+    parts.push('<div class="m-meta"><span>출처 ' + esc(it.source || '-') + '</span><span>' +
+      (DEAL_CATS.indexOf(it.cat) >= 0 && it.checkedAt ? esc(priceStamp(it.checkedAt)) :
+        (it.checkedAt === today() ? '확인 ' : '등록 ') + esc(it.checkedAt || '-')) + '</span>' +
       (it.deadline ? '<span>마감 ' + esc(it.deadline) + '</span>' : '') + '</div>');
 
     b.innerHTML = parts.join('');
@@ -1497,11 +1777,20 @@
 
     const fav = state.favs.has(it.id);
     const isAffiliate = DEAL_CATS.indexOf(it.cat) >= 0 && !!it.url;
-    const primary = it.url
-      ? '<a class="btn btn-primary" href="' + esc(it.url) + '" target="_blank" rel="' + (isAffiliate ? 'sponsored ' : '') + 'noopener noreferrer"' +
+    // 외부 링크가 없는 항목(가이드 등)은 '갈 곳 없는 버튼'을 만들지 않습니다.
+    // 원문 링크가 있으면 그것을, 없으면 같은 화면에서 이어 볼 곳을 안내합니다.
+    let primary;
+    if (it.url) {
+      primary = '<a class="btn btn-primary" href="' + esc(it.url) + '" target="_blank" rel="' + (isAffiliate ? 'sponsored ' : '') + 'noopener noreferrer"' +
         (isAffiliate ? ' data-affiliate="' + esc(it.id) + '" data-affiliate-name="' + esc(it.title) + '" data-affiliate-placement="item_modal"' : '') +
-        '>바로가기 ↗</a>'
-      : '<button class="btn btn-primary" type="button" data-share>이 페이지 공유하기</button>';
+        '>바로가기 ↗</a>';
+    } else if ((it.links || []).length) {
+      primary = '<a class="btn btn-primary" href="' + esc(it.links[0].url) + '" target="_blank" rel="noopener noreferrer">' +
+        esc(it.links[0].name || '원문') + ' ↗</a>';
+    } else {
+      primary = '<button class="btn btn-primary" type="button" data-tab="' + (it.cat === 'guide' ? 'quiz' : 'tools') + '">' +
+        (it.cat === 'guide' ? '오늘 경품 퀴즈 보기 →' : '계산기 보기 →') + '</button>';
+    }
     modal.foot.innerHTML =
       '<button class="btn btn-heart" type="button" data-heart="' + esc(it.id) + '" aria-pressed="' + fav + '" aria-label="찜하기">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.9 13.6a4.7 4.7 0 0 1 0-6.7 4.9 4.9 0 0 1 6.8 0l.3.3.3-.3a4.9 4.9 0 0 1 6.8 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>' +
@@ -1511,7 +1800,7 @@
 
     modal.currentItem = it;
     document.title = it.title + ' — 필연 오늘득템';
-    history.replaceState(null, '', '#' + encodeURIComponent(it.id));
+    if (o.hash !== false) history.replaceState(null, '', '#' + encodeURIComponent(it.id));
   }
 
   function bindModalEvents() {
@@ -1573,11 +1862,14 @@
     }
   }
 
-  function openTool(id) {
+  function openTool(id, opts) {
+    const o = opts || {};
     const meta = (state.site && state.site.tools || []).find((t) => t.id === id);
     if (!meta) return;
     openModalShell('무료 도구 · ' + meta.badge, meta.title);
     track('tool_use', { tool_id: id, action: 'open' });
+    // 개별 계산기 딥링크 — 이 주소(#tool-yearend)만 공유하면 같은 계산기가 열립니다.
+    if (o.hash !== false) { try { history.replaceState(null, '', '#tool-' + encodeURIComponent(id)); } catch (_) {} }
     if (!window.PickyeonTools) { modal.body.textContent = '도구를 불러오지 못했어요.'; return; }
     window.PickyeonTools.render(id, {
       body: modal.body,
@@ -1626,17 +1918,23 @@
     if (toggle) toggle.addEventListener('click', () => openSearch(row.hidden));
 
     // 검색 결과는 목록 패널에 그려지므로, 결과가 보이는 자리까지 같이 데려갑니다.
+    function rememberView() {
+      if (!state.prevView) state.prevView = { panel: state.panel, scope: state.scope, activeCat: state.activeCat };
+    }
     function runSearch() {
       if (!state.query.trim()) {
+        if (state.prevView) { restoreSearchView(); return; }
         if (state.panel === 'list') renderList();
         return;
       }
+      rememberView();
       goSearchResults();
     }
 
     q.addEventListener('input', () => {
       state.query = q.value;
       qClear.hidden = !q.value;
+      if (q.value.trim()) rememberView();
       clearTimeout(timer);
       timer = setTimeout(runSearch, 140);
     });
@@ -1645,29 +1943,28 @@
       if (e.key === 'Escape') openSearch(false);
     });
     qClear.addEventListener('click', () => {
-      q.value = ''; state.query = ''; qClear.hidden = true; q.focus(); renderList();
+      q.focus();
+      restoreSearchView();
     });
     $('#favBtn').addEventListener('click', () => {
-      state.favOnly = !state.favOnly;
-      if (state.favOnly && state.favs.size === 0) {
-        state.favOnly = false;
+      if (state.favOnly) { exitFav(); return; }
+      if (state.favs.size === 0) {
         toast('아직 찜한 항목이 없어요. 카드의 하트를 눌러 보세요.');
-        syncFavBtn();
         return;
       }
-      state.query = '';
-      q.value = '';
-      qClear.hidden = true;
-      $('#activeFilter').hidden = !state.favOnly;
-      $('#activeFilterText').textContent = state.favOnly ? '찜한 항목만 보고 있어요' : '';
+      rememberView();
+      state.favOnly = true;
+      clearSearchInput();
       renderList();
       state.listRendered = true;
-      if (state.favOnly) setPanel('list', { scroll: '#listHead' });
+      setPanel('list', { scroll: '#listHead', push: true });
+      syncFavBtn();
     });
     $('#activeFilterClear').addEventListener('click', () => {
-      state.favOnly = false;
-      $('#activeFilter').hidden = true;
-      renderList();
+      const a = $('#activeFilterClear').dataset.action;
+      if (a === 'unfav') exitFav();
+      else if (a === 'clear') restoreSearchView();
+      else { state.scope = 'all'; state.activeCat = 'all'; renderList(); setUrlHash(panelHash(), true); }
     });
     $('#sortBtn').addEventListener('click', (e) => {
       state.sort = state.sort === 'deadline' ? 'default' : 'deadline';
@@ -1678,12 +1975,37 @@
     });
 
     const toTop = $('#toTop');
+    let toTopRaf = 0;
+    // 버튼이 카드의 '자세히'·'보러가기' 같은 누를 것을 덮으면 잠시 숨깁니다.
+    function checkToTopCover() {
+      toTopRaf = 0;
+      if (!toTop.classList.contains('show')) { toTop.classList.remove('is-cover'); return; }
+      const r = toTop.getBoundingClientRect();
+      // 버튼 영역의 왼쪽·가운데·오른쪽을 잠시 찍어, 아래에 누를 것이 있는지 봅니다.
+      const pts = [[r.left + 3, r.top + r.height / 2], [r.left + r.width / 2, r.top + r.height / 2], [r.right - 3, r.top + r.height / 2]];
+      let cover = false;
+      for (let i = 0; i < pts.length && !cover; i++) {
+        const stack = document.elementsFromPoint ? document.elementsFromPoint(pts[i][0], pts[i][1]) : [];
+        const under = stack.filter((el) => el !== toTop && !toTop.contains(el) && el.nodeType === 1)[0];
+        if (under && under.closest && under.closest('.pactions, .pcard-foot, .card-foot, .card-actions, .season-item')) cover = true;
+      }
+      toTop.classList.toggle('is-cover', cover);
+    }
     window.addEventListener('scroll', () => {
       toTop.classList.toggle('show', window.pageYOffset > 600);
+      if (!toTopRaf) toTopRaf = requestAnimationFrame(checkToTopCover);
     }, { passive: true });
     toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    // 마지막 카드·푸터 위에 버튼이 겹치면(누를 것을 가리면) 버튼을 숨깁니다.
+    const foot = document.querySelector('.site-footer');
+    if (foot && 'IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        entries.forEach((en) => toTop.classList.toggle('is-hidden', en.isIntersecting));
+      }, { rootMargin: '0px 0px -20px 0px', threshold: 0.01 }).observe(foot);
+    }
 
     window.addEventListener('resize', syncHeaderVar);
+    window.addEventListener('resize', renderTabsHint);
     window.addEventListener('orientationchange', () => setTimeout(syncHeaderVar, 120));
     syncHeaderVar();
   }
@@ -1691,7 +2013,7 @@
   function renderChannels() {
     if (!state.site) return;
     $('#channels').innerHTML = (state.site.channels || []).map((c) =>
-      '<a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">' + esc(c.emoji) + '</span>' + esc(c.name) + '</a>'
+      '<a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">' + esc(c.emoji) + '</span>' + esc(c.name) + ' <span class="ext" aria-hidden="true">↗</span></a>'
     ).join('');
   }
 
@@ -1749,9 +2071,8 @@
 
     // 글 공유 링크·발행 글의 딥링크(#calculators·#solutions-… 등)를 탭과 함께 복원합니다.
     applyHash(true);
-    window.addEventListener('hashchange', () => {
-      applyHash(false);
-    });
+    window.addEventListener('hashchange', function () { applyHash(false); });
+    window.addEventListener('popstate', function () { applyHash(false); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

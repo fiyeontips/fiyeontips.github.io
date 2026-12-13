@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-09",
+  "version": "2026-12-14",
   "comment": "카테고리 정의. items.json에 해당 cat 항목이 1건도 없으면 탭은 자동으로 숨겨집니다. 새 카테고리를 추가하려면 여기에 한 줄 넣고 items.json에 항목을 추가하면 됩니다.",
   "categories": [
     { "id": "all", "name": "전체", "emoji": "", "alwaysShow": true },

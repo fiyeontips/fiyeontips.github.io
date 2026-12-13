@@ -1,167 +1,167 @@
 {
-  "version": "2026-12-13",
-  "ga4_id": "G-2PXDFN0EGY",
-  "brand": {
-    "name": "필연 오늘득템",
-    "tagline": "특가·체험단·경품퀴즈·재테크 가이드",
-    "owner": "필연 | 1분 생활재테크",
-    "description": "매일 직접 확인한 특가·0원 체험단·경품 퀴즈 정답·생활 재테크 가이드를 한 화면에 모았습니다. 연말정산·전기요금 계산기와 숨은 돈 체크리스트도 무료로 쓸 수 있어요."
+ "version": "2026-12-14",
+ "ga4_id": "G-2PXDFN0EGY",
+ "brand": {
+  "name": "필연 오늘득템",
+  "tagline": "특가·경품퀴즈·재테크 가이드·무료 계산기",
+  "owner": "필연 | 1분 생활재테크",
+  "description": "매일 직접 확인한 특가·생필품, 경품 퀴즈 정답, 생활 재테크 가이드를 한 화면에 모았습니다. 연말정산·전기요금·정기결제·자유의 개월 수 계산기와 숨은 돈 체크리스트도 무료로 쓸 수 있어요."
+ },
+ "notice": "이 페이지의 일부 링크는 쿠팡 파트너스 및 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 이에 따른 일정액의 수수료를 제공받습니다. 가격·마감·경품은 각 사이트 사정에 따라 바뀔 수 있으니 신청 전에 꼭 확인해 주세요.",
+ "tools": [
+  {
+   "id": "yearend",
+   "emoji": "💰",
+   "title": "연말정산 환급액",
+   "desc": "연봉·카드·월세만 넣으면 30초",
+   "cta": "계산하기",
+   "badge": "2026 귀속 기준"
   },
-  "notice": "이 페이지의 일부 링크는 쿠팡 파트너스 및 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 이에 따른 일정액의 수수료를 제공받습니다. 가격·마감·경품은 각 사이트 사정에 따라 바뀔 수 있으니 신청 전에 꼭 확인해 주세요.",
-  "tools": [
-    {
-      "id": "tarot",
-      "emoji": "🔮",
-      "title": "오늘의 금전운 타로",
-      "desc": "16장 중 한 장. 소비운과 행운템",
-      "cta": "뽑기",
-      "badge": "하루 1장"
-    },
-    {
-      "id": "yearend",
-      "emoji": "💰",
-      "title": "연말정산 환급액",
-      "desc": "연봉·카드·월세만 넣으면 30초",
-      "cta": "계산하기",
-      "badge": "2026 귀속 기준"
-    },
-    {
-      "id": "freedom",
-      "emoji": "🕊️",
-      "title": "자유의 개월 수 계산기",
-      "desc": "내가 당장 회사에 '아니요'라고 말할 수 있는 시간",
-      "cta": "계산하기",
-      "badge": "3초 진단",
-      "dealTags": [
-        "절약",
-        "구독",
-        "고정비",
-        "생활비",
-        "비상금"
-      ],
-      "dealIds": []
-    },
-    {
-      "id": "electric",
-      "emoji": "⚡",
-      "title": "전기·난방비 계산",
-      "desc": "한전 주택용 누진 3단계 그대로",
-      "cta": "계산하기",
-      "badge": "2026년 4분기 요금",
-      "dealTags": [
-        "가습기",
-        "난방",
-        "겨울",
-        "대기전력",
-        "단열"
-      ],
-      "dealIds": [
-        "deal-ilwol-carbon-mat-double",
-        "ess-ecopowertap-16a-5",
-        "ess-comet-weather-strip-3m-5",
-        "deal-duplex-humidifier-turbo-4l"
-      ]
-    },
-    {
-      "id": "subs",
-      "emoji": "🔁",
-      "title": "정기결제 누수 계산",
-      "desc": "안 쓰는 구독만 체크하면 연 누적 누수액",
-      "cta": "계산하기",
-      "badge": "구독 누수 진단",
-      "dealTags": [
-        "구독",
-        "정기결제",
-        "절약"
-      ],
-      "dealIds": []
-    },
-    {
-      "id": "checklist",
-      "emoji": "🔍",
-      "title": "숨은 돈·환급 체크",
-      "desc": "10개 중 몇 개 챙겼는지 1분 점검",
-      "cta": "체크하기",
-      "badge": "진행률 저장"
-    }
-  ],
-  "season": {
-    "title": "지금 많이 찾는 시즌 TOP 3",
-    "period": "12월",
-    "desc": "연말에만 열리는 것부터. 누르면 바로 열립니다.",
-    "items": [
-      {
-        "rank": 1,
-        "emoji": "💰",
-        "title": "연말정산 30초 계산",
-        "desc": "12월 31일 전에 넣어야 하는 공제",
-        "action": {
-          "type": "tool",
-          "id": "yearend"
-        }
-      },
-      {
-        "rank": 2,
-        "emoji": "🎯",
-        "title": "경품 퀴즈 정답 모음",
-        "desc": "오늘 확인한 알짜 건만",
-        "action": {
-          "type": "tab",
-          "id": "quiz"
-        }
-      },
-      {
-        "rank": 3,
-        "emoji": "🎁",
-        "title": "고향사랑기부 10만원",
-        "desc": "13만원으로 돌아오는 12월 마감",
-        "action": {
-          "type": "item",
-          "id": "guide-hometown-donation-100k"
-        }
-      }
-    ]
+  {
+   "id": "electric",
+   "emoji": "⚡",
+   "title": "전기·난방비 계산",
+   "desc": "한전 주택용 누진 3단계 그대로",
+   "cta": "계산하기",
+   "badge": "2026년 4분기 요금",
+   "dealTags": [
+    "가습기",
+    "난방",
+    "겨울",
+    "대기전력",
+    "단열"
+   ],
+   "dealIds": [
+    "deal-ilwol-carbon-mat-double",
+    "ess-ecopowertap-16a-5",
+    "ess-comet-weather-strip-3m-5",
+    "deal-duplex-humidifier-turbo-4l"
+   ]
   },
-  "channels": [
-    {
-      "name": "네이버 블로그",
-      "emoji": "📝",
-      "url": "https://blog.naver.com/ilbumzzang"
-    },
-    {
-      "name": "티스토리",
-      "emoji": "📚",
-      "url": "https://ilbumzzang.tistory.com"
-    },
-    {
-      "name": "유튜브 @fiyeon_tips",
-      "emoji": "▶️",
-      "url": "https://www.youtube.com/@fiyeon_tips"
-    },
-    {
-      "name": "인스타 @fiyeon_tips",
-      "emoji": "📸",
-      "url": "https://www.instagram.com/fiyeon_tips"
-    },
-    {
-      "name": "네이버 클립 @fiyeon_tips",
-      "emoji": "🎬",
-      "url": "https://clip.naver.com/@fiyeon_tips"
-    },
-    {
-      "name": "스레드 @fiyeon_money",
-      "emoji": "🧵",
-      "url": "https://www.threads.com/@fiyeon_money"
-    },
-    {
-      "name": "X @fiyeon_tips",
-      "emoji": "✖️",
-      "url": "https://x.com/fiyeon_tips"
-    },
-    {
-      "name": "리틀리",
-      "emoji": "🔗",
-      "url": "https://litt.ly/ilbumzzang"
+  {
+   "id": "subs",
+   "emoji": "🔁",
+   "title": "정기결제 누수 계산",
+   "desc": "안 쓰는 구독만 체크하면 연 누적 누수액",
+   "cta": "계산하기",
+   "badge": "구독 누수 진단",
+   "dealTags": [
+    "구독",
+    "정기결제",
+    "절약"
+   ],
+   "dealIds": []
+  },
+  {
+   "id": "freedom",
+   "emoji": "🕊️",
+   "title": "자유의 개월 수 계산기",
+   "desc": "내가 당장 회사에 '아니요'라고 말할 수 있는 시간",
+   "cta": "계산하기",
+   "badge": "3초 진단",
+   "dealTags": [
+    "절약",
+    "구독",
+    "고정비",
+    "생활비",
+    "비상금"
+   ],
+   "dealIds": []
+  },
+  {
+   "id": "checklist",
+   "emoji": "🔍",
+   "title": "숨은 돈·환급 체크",
+   "desc": "10개 중 몇 개 챙겼는지 1분 점검",
+   "cta": "체크하기",
+   "badge": "진행률 저장"
+  },
+  {
+   "id": "tarot",
+   "emoji": "🔮",
+   "title": "오늘의 금전운 타로",
+   "desc": "16장 중 한 장. 소비운과 행운템",
+   "cta": "뽑기",
+   "badge": "하루 1장"
+  }
+ ],
+ "season": {
+  "title": "지금 많이 찾는 시즌 TOP 3",
+  "period": "12월",
+  "desc": "연말에만 열리는 것부터. 누르면 바로 열립니다.",
+  "items": [
+   {
+    "rank": 1,
+    "emoji": "💰",
+    "title": "연말정산 30초 계산",
+    "desc": "12월 31일 전에 넣어야 하는 공제",
+    "action": {
+     "type": "tool",
+     "id": "yearend"
     }
+   },
+   {
+    "rank": 2,
+    "emoji": "🎯",
+    "title": "경품 퀴즈 정답 모음",
+    "desc": "오늘 확인한 알짜 건만",
+    "action": {
+     "type": "tab",
+     "id": "quiz"
+    }
+   },
+   {
+    "rank": 3,
+    "emoji": "🎁",
+    "title": "고향사랑기부 10만원",
+    "desc": "13만원으로 돌아오는 12월 마감",
+    "action": {
+     "type": "item",
+     "id": "guide-hometown-donation-100k"
+    }
+   }
   ]
+ },
+ "channels": [
+  {
+   "name": "네이버 블로그",
+   "emoji": "📝",
+   "url": "https://blog.naver.com/ilbumzzang"
+  },
+  {
+   "name": "티스토리",
+   "emoji": "📚",
+   "url": "https://ilbumzzang.tistory.com"
+  },
+  {
+   "name": "유튜브 @fiyeon_tips",
+   "emoji": "▶️",
+   "url": "https://www.youtube.com/@fiyeon_tips"
+  },
+  {
+   "name": "인스타 @fiyeon_tips",
+   "emoji": "📸",
+   "url": "https://www.instagram.com/fiyeon_tips"
+  },
+  {
+   "name": "네이버 클립 @fiyeon_tips",
+   "emoji": "🎬",
+   "url": "https://clip.naver.com/@fiyeon_tips"
+  },
+  {
+   "name": "스레드 @fiyeon_money",
+   "emoji": "🧵",
+   "url": "https://www.threads.com/@fiyeon_money"
+  },
+  {
+   "name": "X @fiyeon_tips",
+   "emoji": "✖️",
+   "url": "https://x.com/fiyeon_tips"
+  },
+  {
+   "name": "리틀리",
+   "emoji": "🔗",
+   "url": "https://litt.ly/ilbumzzang"
+  }
+ ]
 }

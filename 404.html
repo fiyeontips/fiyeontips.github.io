@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>페이지를 찾지 못했어요 — 필연 오늘득템</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -16,13 +17,18 @@
   p { font-size:13px; color:#5d677d; line-height:1.6; margin:0 0 20px; }
   a { display:inline-flex; align-items:center; justify-content:center; height:46px; padding:0 22px;
     background:#0b1a3a; color:#fff; border-radius:13px; font-weight:800; font-size:14px; text-decoration:none; }
+  @media (prefers-color-scheme: dark) {
+    body { background:#0d1219; color:#e9eef6; }
+    p { color:#a7b2c0; }
+    a { background:#16704b; color:#fff; }
+  }
 </style>
 </head>
 <body>
   <div class="box">
     <img src="/assets/img/logo.png" alt="">
     <h1>페이지를 찾지 못했어요</h1>
-    <p>주소가 바뀌었거나, 마감돼서 내려간 항목일 수 있어요.<br>오늘 확인한 특가·체험단·퀴즈는 홈에서 바로 볼 수 있습니다.</p>
+    <p>주소가 바뀌었거나, 마감돼서 내려간 항목일 수 있어요.<br>오늘 확인한 특가·생필품과 경품 퀴즈는 홈에서 바로 볼 수 있습니다.</p>
     <a href="/">필연 오늘득템 홈으로</a>
   </div>
   <script>setTimeout(function(){ location.replace('/'); }, 4000);</script>
