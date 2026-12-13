@@ -365,7 +365,13 @@
     document.getElementById('fy-go').addEventListener('click', function () {
       run();
       const grossEl = document.getElementById('fy-gross');
-      if (!grossEl.value.trim()) { grossEl.focus(); return; }
+      if (!grossEl.value.trim()) {
+        grossEl.focus();
+        if (ctx.toast) ctx.toast('총급여를 먼저 입력해 주세요. (예: 연봉 5,500만원 → 5,500)');
+        resultHost.innerHTML = '<div class="calc-empty"><strong>총급여를 먼저 넣어 주세요</strong>' +
+          '<p>맨 위 칸에 연봉을 만원 단위로 넣으면 바로 계산됩니다. (예: 5,500)</p></div>';
+        return;
+      }
       // 결과는 입력 폼 아래(면책 문구 다음)에 그려집니다. 버튼을 누른 사람이 바로 보이도록 이동합니다.
       setTimeout(function () {
         resultHost.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1048,7 +1054,13 @@
 
     document.getElementById('fy-free-go').addEventListener('click', function () {
       run();
-      if (!monthlyEl.value.trim()) { monthlyEl.focus(); return; }
+      if (!monthlyEl.value.trim()) {
+        monthlyEl.focus();
+        if (ctx.toast) ctx.toast('월 고정·생활 지출을 먼저 입력해 주세요. (예: 250만원 → 250)');
+        resultHost.innerHTML = '<div class="calc-empty"><strong>월 지출을 먼저 넣어 주세요</strong>' +
+          '<p>집세·카드·보험·식비처럼 매달 나가는 돈을 만원 단위로 넣으면 바로 계산됩니다.</p></div>';
+        return;
+      }
       scrollToResult();
     });
 
