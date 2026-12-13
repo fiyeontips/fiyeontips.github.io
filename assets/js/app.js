@@ -21,7 +21,6 @@
     sort: 'default',
     favs: new Set(),
     lastFocus: null,
-    gaReady: false,
     gaId: ''
   };
 
@@ -92,7 +91,7 @@
     state.gaId = id;
     // index.html <head>의 표준 gtag 스니펫이 이미 로드됐다면 스크립트를 한 번 더 넣지 않고
     // 이벤트 전송만 켭니다(같은 측정 ID로 중복 로드·중복 page_view 방지).
-    if (typeof window.gtag === 'function') { state.gaReady = true; return; }
+    if (typeof window.gtag === 'function') return;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
@@ -101,12 +100,91 @@
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
     document.head.appendChild(s);
-    state.gaReady = true;
   }
 
+  // gtag가 준비된 경우에만 보냅니다. 전송이 실패해도 화면 동작은 그대로입니다.
   function track(name, params) {
-    if (!state.gaReady || typeof window.gtag !== 'function') return;
+    if (typeof window.gtag !== 'function') return;
     try { window.gtag('event', name, params || {}); } catch (_) {}
+  }
+
+  /* ------------------- GA4 주요 전환 이벤트 (커스텀 5종) ------------------- */
+  // GA4 '관리 → 데이터 표시 → 이벤트'에서 주요 이벤트로 켜서 보는 5개만 보냅니다.
+  //   pdf_download      체크리스트 PDF 받기·미리보기         (file_name)
+  //   affiliate_click   특가 보러가기·링크 복사·추천 특가 CTA (item_id, item_title, action)
+  //   tool_use          무료 도구 열기·계산                  (tool_id, action)
+  //   referral_click    피클·뮤즈 시작 링크·코드 복사         (partner, action)
+  //   solution_outbound 해결책 카드·숨은 돈 공식 사이트       (label, url)
+  const PDF_FILE_NAME = 'fiyeon-checklist-2026.pdf';
+
+  function clip(s, n) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n || 100);
+  }
+
+  function initConversionEvents() {
+    // 카드 영역이 stopPropagation() 하는 클릭(링크 복사)도 놓치지 않도록 capture 단계에서 잡습니다.
+    document.addEventListener('click', function (e) {
+      if (!e.target || !e.target.closest) return;
+      const t = e.target;
+
+      // 1) 체크리스트 PDF — 무료 받기 버튼과 미리보기 링크
+      const pdf = t.closest('#pdfDownload, #pdfPreview');
+      if (pdf) {
+        track('pdf_download', {
+          file_name: PDF_FILE_NAME,
+          action: pdf.id === 'pdfPreview' ? 'preview' : 'download'
+        });
+        return;
+      }
+
+      // 2) 제휴 링크 밖으로 나가기 — 특가·생필품 카드, 계산기 결과의 추천 특가, 항목 모달
+      const aff = t.closest('a[data-affiliate]');
+      if (aff) {
+        track('affiliate_click', {
+          item_id: aff.dataset.affiliate || '',
+          item_title: aff.dataset.affiliateName || clip(aff.textContent, 60),
+          action: 'outbound',
+          placement: aff.dataset.affiliatePlacement || ''
+        });
+        return;
+      }
+
+      // 3) 피클·뮤즈 시작 링크와 뮤즈 코드 복사
+      const ref = t.closest('[data-referral]');
+      if (ref) {
+        track('referral_click', {
+          partner: ref.dataset.referral || '',
+          action: ref.dataset.referralAction || 'outbound'
+        });
+        return;
+      }
+
+      // 4) 공식 사이트로 바로 나가기 — 해결책 카드, 숨은 돈 공식 조회 모음
+      const solLink = t.closest('#solList a.sol-link');
+      const moneyLink = solLink ? null : t.closest('#hiddenMoney a.mcard');
+      const outLink = solLink || moneyLink;
+      if (outLink) {
+        // 숨은 돈 카드처럼 설명이 길면 제목(strong)만 라벨로 씁니다.
+        const titleEl = outLink.querySelector('strong');
+        track('solution_outbound', {
+          label: clip(titleEl ? titleEl.textContent : outLink.textContent, 80),
+          url: outLink.href || '',
+          placement: solLink ? 'solutions' : 'hidden_money'
+        });
+        return;
+      }
+
+      // 5) 제휴 링크 복사 — 특가 카드의 [링크 복사]
+      const copy = t.closest('[data-copy-aff]');
+      if (copy) {
+        track('affiliate_click', {
+          item_id: copy.dataset.copyAff || '',
+          item_title: copy.dataset.copyAffTitle || '',
+          action: 'copy',
+          placement: copy.dataset.copyAffPlacement || 'card'
+        });
+      }
+    }, true);
   }
 
   /* --------------------------- 데이터 로드 --------------------------- */
@@ -345,7 +423,8 @@
         (it.url ? '<div class="pactions">' +
           '<a class="pbtn pbtn-primary" href="' + esc(it.url) + '" target="_blank" rel="sponsored noopener noreferrer"' +
             ' data-affiliate="' + esc(it.id) + '" data-affiliate-name="' + esc(it.title) + '" data-affiliate-placement="card">보러가기 ↗</a>' +
-          '<button class="pbtn pbtn-ghost" type="button" data-copyurl="' + esc(it.url) + '">링크 복사</button>' +
+          '<button class="pbtn pbtn-ghost" type="button" data-copyurl="' + esc(it.url) + '"' +
+            ' data-copy-aff="' + esc(it.id) + '" data-copy-aff-title="' + esc(it.title) + '" data-copy-aff-placement="card">링크 복사</button>' +
         '</div>' : '') +
         '<div class="pcard-foot">' +
           '<span class="pcard-src">' + esc(it.source || '') + '</span>' +
@@ -1331,6 +1410,7 @@
     const meta = (state.site && state.site.tools || []).find((t) => t.id === id);
     if (!meta) return;
     openModalShell('무료 도구 · ' + meta.badge, meta.title);
+    track('tool_use', { tool_id: id, action: 'open' });
     if (!window.PickyeonTools) { modal.body.textContent = '도구를 불러오지 못했어요.'; return; }
     window.PickyeonTools.render(id, {
       body: modal.body,
@@ -1343,8 +1423,12 @@
       won: won,
       today: today,
       track: function (name, params) {
-        const p = Object.assign({ tool_id: id }, params || {});
-        track(name, p);
+        // 도구 안에서 실제로 계산·실행된 순간은 tool_use(calculate) 로 모아 보냅니다.
+        if (name === 'tool_calculate') {
+          track('tool_use', { tool_id: id, action: 'calculate' });
+          return;
+        }
+        track(name, Object.assign({ tool_id: id }, params || {}));
       }
     });
     const dealsHTML = relatedDealsHTML({
@@ -1428,6 +1512,7 @@
     initModal();
     initHeaderEvents();
     initAssistCard();
+    initConversionEvents();
     bindHubLinks();
     bindListEvents();
     renderQuick();
@@ -1467,17 +1552,6 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
-
-  // 제휴 링크 클릭은 한 곳에서 잡아 기록합니다(GA4가 켜져 있을 때만 전송).
-  document.addEventListener('click', function (e) {
-    const a = e.target.closest && e.target.closest('a[data-affiliate]');
-    if (!a) return;
-    track('affiliate_click', {
-      item_id: a.dataset.affiliate || '',
-      item_name: a.dataset.affiliateName || '',
-      placement: a.dataset.affiliatePlacement || ''
-    });
-  });
 
   window.PickyeonApp = { openItem: openItem, openTool: openTool, toast: toast, track: track };
 })();
