@@ -41,8 +41,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261214a">
-<link rel="stylesheet" href="assets/css/hub.css?v=20261214a">
+<link rel="stylesheet" href="assets/css/style.css?v=20261215a">
+<link rel="stylesheet" href="assets/css/hub.css?v=20261215a">
 
 <script type="application/ld+json">
 {
@@ -103,10 +103,13 @@
   <section class="hero" aria-labelledby="heroTitle">
     <h1 id="heroTitle">오늘 안 챙기면 <em>손해 보는 혜택</em></h1>
     <p class="hero-sub">매일 직접 확인한 특가·경품 정답·무료 계산기, 로그인 없이.</p>
-    <p class="hero-meta">
-      업데이트 <b id="statUpdated">—</b>
-      <span aria-hidden="true">·</span> 진행 <b id="statOpen">—</b>
-      <span aria-hidden="true">·</span> 3일 내 마감 <b id="statSoon">—</b>
+    <p class="hero-meta" id="heroMeta" data-snapshot-date="2026-12-15" title="2026-12-15 기준 · 마감이 지난 항목은 자동으로 빠집니다">
+      업데이트 <b id="statUpdated">12/15</b>
+      <span class="meta-badge" id="statDateBadge" hidden>기준일 확인</span>
+      <span class="meta-counts" id="statCounts">
+        <span aria-hidden="true">·</span> 진행 <b id="statOpen">56건</b>
+        <span aria-hidden="true">·</span> 3일 내 마감 <b id="statSoon">8건</b>
+      </span>
     </p>
     <p class="hero-pdf-row">
       <a class="hero-pdf" id="pdfDownload" href="assets/fiyeon-checklist-2026.pdf" download="필연-생활재테크-체크리스트-2026-12.pdf"><span aria-hidden="true">📄</span> 12월 체크리스트 PDF 무료 받기 ↓</a>
@@ -117,18 +120,38 @@
   <!-- 상단 고정 4칸 목적 탭 -->
   <nav class="ptabs" id="ptabs" role="tablist" aria-label="목적별 바로가기">
     <button class="ptab" type="button" role="tab" id="ptab-deals" aria-controls="panel-deals" aria-selected="true" data-panel="deals">
-      <span class="ptab-em" aria-hidden="true">🔥</span><span class="ptab-label">핫딜</span><span class="ptab-n" id="ptDeals">—</span>
+      <span class="ptab-em" aria-hidden="true">🔥</span><span class="ptab-label">핫딜</span><span class="ptab-n" id="ptDeals">6</span>
     </button>
     <button class="ptab" type="button" role="tab" id="ptab-list" aria-controls="panel-list" aria-selected="false" data-panel="list">
-      <span class="ptab-em" aria-hidden="true">🎯</span><span class="ptab-label">3일마감</span><span class="ptab-n" id="ptSoon">—</span>
+      <span class="ptab-em" aria-hidden="true">🎯</span><span class="ptab-label">3일마감</span><span class="ptab-n" id="ptSoon">8</span>
     </button>
     <button class="ptab" type="button" role="tab" id="ptab-tools" aria-controls="panel-tools" aria-selected="false" data-panel="tools">
-      <span class="ptab-em" aria-hidden="true">🧮</span><span class="ptab-label">계산기</span><span class="ptab-n" id="ptTools">—</span>
+      <span class="ptab-em" aria-hidden="true">🧮</span><span class="ptab-label">계산기</span><span class="ptab-n" id="ptTools">6</span>
     </button>
     <button class="ptab" type="button" role="tab" id="ptab-solutions" aria-controls="panel-solutions" aria-selected="false" data-panel="solutions">
-      <span class="ptab-em" aria-hidden="true">💡</span><span class="ptab-label">해결책</span><span class="ptab-n" id="ptSols">—</span>
+      <span class="ptab-em" aria-hidden="true">💡</span><span class="ptab-label">해결책</span><span class="ptab-n" id="ptSols">14</span>
     </button>
   </nav>
+  <script>
+  (function () {
+    var m = document.getElementById('heroMeta');
+    if (!m) return;
+    var snap = m.getAttribute('data-snapshot-date') || '';
+    var d = new Date();
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    var now = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    if (snap && snap !== now) {
+      var c = document.getElementById('statCounts');
+      var b = document.getElementById('statDateBadge');
+      if (c) c.hidden = true;
+      if (b) { b.textContent = snap.slice(5).replace('-', '/') + ' 기준 · 불러오는 중'; b.hidden = false; }
+      ['ptDeals', 'ptSoon', 'ptSols'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.hidden = true;
+      });
+    }
+  })();
+  </script>
 
   <!-- ① 특가 -->
   <section class="panel" id="panel-deals" role="tabpanel" aria-labelledby="ptab-deals" tabindex="-1">
@@ -141,7 +164,11 @@
         <button class="sec-link" type="button" data-expand-deals>특가 전체 →</button>
       </div>
       <p class="deal-aff" id="dealAff">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 구매 가격은 같고, 가격·재고는 확인 날짜 이후 바뀔 수 있습니다.</p>
-      <div class="deal-grid" id="dealGrid"></div>
+      <div class="deal-grid" id="dealGrid" aria-busy="true">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
       <button class="row-more" id="dealMore" type="button" hidden>특가 전체 보기 →</button>
     </section>
   </section>

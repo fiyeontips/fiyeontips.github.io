@@ -137,8 +137,14 @@ main { padding-bottom: 44px; }
 .hero h1 { font-size: 21px; font-weight: 800; line-height: 1.28; letter-spacing: -0.045em; color: var(--navy); }
 .hero h1 em { font-style: normal; color: var(--green); }
 .hero-sub { margin-top: 4px; font-size: 11.5px; line-height: 1.5; color: var(--muted); max-width: 36em; text-wrap: pretty; }
-.hero-meta { margin-top: 5px; font-size: 10.5px; line-height: 1.55; color: var(--muted-2); }
+.hero-meta { margin-top: 5px; font-size: 10.5px; line-height: 1.55; color: var(--muted-2); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .hero-meta b { color: var(--navy-3); font-weight: 800; }
+.meta-badge {
+  display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px;
+  font-size: 10px; font-weight: 800; letter-spacing: -0.02em;
+  background: #fff3d6; color: #7a4b00; border: 1px solid #f0c975;
+}
+.meta-counts { display: inline-flex; align-items: center; gap: 4px; }
 .hero-pdf-row { display: flex; align-items: center; flex-wrap: nowrap; gap: 7px; margin-top: 7px; min-height: 27px; }
 .hero-pdf-sub { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .hero-pdf {
@@ -218,6 +224,7 @@ main { padding-bottom: 44px; }
 /* ------------------------------- 특가 카드 ------------------------------- */
 .deals { margin-top: 14px; }
 .deal-grid { display: grid; grid-template-columns: 1fr; gap: 11px; }
+.deal-grid .empty { grid-column: 1 / -1; }
 .pcard {
   position: relative; display: flex; align-items: center;
   background: #fff; border: 1px solid var(--line); border-radius: 18px;
@@ -775,6 +782,7 @@ html, body { overflow-anchor: none; }
   .hero-sub { color: #9fb0c2; }
   .hero-meta { color: #8b98a8; }
   .hero-meta b { color: #cfdcf0; }
+  .meta-badge { background: rgba(242, 193, 78, .16); color: #f7d983; border-color: rgba(242, 193, 78, .35); }
   .hero-pdf { background: #16222d; border-color: #2a5c46; color: #7fe3b6; }
   .hero-pdf:hover { background: #1b2c25; }
   .hero-pdf-sub { color: #9aa7b8; }

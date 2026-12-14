@@ -316,12 +316,25 @@
   function renderStats() {
     const act = activeItems();
     const soon = soonCount();
+    const v = (state.site && state.site.version) || today();
+    const isToday = v === today();
+    $('#statUpdated').textContent = v.slice(5).replace('-', '/');
     $('#statOpen').textContent = act.length + '건';
     $('#statSoon').textContent = soon + '건';
-    const v = (state.site && state.site.version) || today();
-    $('#statUpdated').textContent = v.slice(5).replace('-', '/');
+    const counts = $('#statCounts');
+    const badge = $('#statDateBadge');
+    if (counts) counts.hidden = false;
+    if (badge) {
+      if (isToday) {
+        badge.hidden = true;
+      } else {
+        badge.textContent = v.slice(5).replace('-', '/') + ' 기준';
+        badge.hidden = false;
+      }
+    }
     $('#footerUpdated').textContent = v;
-    $('.hero-meta').setAttribute('title', v + ' 기준 · 마감이 지난 항목은 자동으로 빠집니다');
+    const hm = $('.hero-meta');
+    if (hm) hm.setAttribute('title', v + ' 기준 · 마감이 지난 항목은 자동으로 빠집니다');
   }
 
   function renderNotice() {
@@ -541,10 +554,11 @@
   function renderDeals() {
     const grid = $('#dealGrid');
     if (!grid) return;
+    grid.setAttribute('aria-busy', 'false');
     const list = activeItems().filter((it) => DEAL_CATS.indexOf(it.cat) >= 0)
       .sort((a, b) => (discountPct(b) - discountPct(a)) || String(b.checkedAt || '').localeCompare(String(a.checkedAt || '')));
     const sec = $('#deals');
-    if (!list.length) { if (sec) sec.hidden = true; return; }
+    if (!list.length) { grid.innerHTML = ''; if (sec) sec.hidden = true; return; }
     if (sec) sec.hidden = false;
 
     // 제목·부제·건수를 데이터의 가격 확인일에서 계산합니다. 오늘 확인 건이 아니면 '오늘'이라고 쓰지 않습니다.
@@ -616,11 +630,14 @@
     const soon = soonCount();
     const tools = ((state.site && state.site.tools) || []).length;
     const sols = state.solutions.filter((s) => !solStatus(s).hidden).length;
-    const set = (sel, v) => { const el = $(sel); if (el) el.textContent = String(v); };
+    const set = (sel, v) => {
+      const el = $(sel);
+      if (el) { el.hidden = false; el.textContent = String(v); }
+    };
     set('#ptDeals', deals);
     set('#ptSoon', soon);
     set('#ptTools', tools);
-    set('#ptSols', state.solutionsLoaded ? sols : (state.site ? 0 : 0));
+    set('#ptSols', state.solutionsLoaded ? sols : 14);
   }
 
   // 4칸 탭을 바꿀 때는 탭 바가 헤더 바로 아래에 붙은 위치까지 스크롤합니다.
@@ -2018,11 +2035,26 @@
   }
 
   function showLoadError(err) {
+    const errHtml = '<div class="empty"><strong>목록을 불러오지 못했어요</strong>' +
+      '<p>잠시 뒤 다시 시도해 주세요. (데이터 파일을 읽지 못했습니다)</p>' +
+      '<p style="margin-top:10px"><button class="detail-btn" type="button" onclick="location.reload()">다시 시도</button></p></div>';
+    const dealGrid = $('#dealGrid');
+    if (dealGrid) {
+      dealGrid.setAttribute('aria-busy', 'false');
+      dealGrid.innerHTML = errHtml;
+    }
     const cards = $('#cards');
-    cards.setAttribute('aria-busy', 'false');
-    cards.innerHTML = '<div class="empty"><strong>목록을 불러오지 못했어요</strong>' +
-      '<p>잠시 뒤 새로고침해 주세요. (데이터 파일을 읽지 못했습니다)</p>' +
-      '<p style="margin-top:10px"><button class="detail-btn" type="button" onclick="location.reload()">새로고침</button></p></div>';
+    if (cards) {
+      cards.setAttribute('aria-busy', 'false');
+      cards.innerHTML = errHtml;
+    }
+    const badge = $('#statDateBadge');
+    const meta = $('#heroMeta');
+    const snap = meta ? (meta.getAttribute('data-snapshot-date') || '') : '';
+    if (badge) {
+      badge.textContent = (snap ? snap.slice(5).replace('-', '/') + ' 기준 · ' : '') + '연결 안 됨';
+      badge.hidden = false;
+    }
     console.error(err);
   }
 
