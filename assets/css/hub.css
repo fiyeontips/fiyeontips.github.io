@@ -1098,3 +1098,102 @@ main { padding-bottom: 58px; }
   .empty-sugs button { background: #171f2a; border-color: var(--line); color: #cbd4e1; }
 }
 .to-top.is-cover { opacity: 0; pointer-events: none; }
+
+/* ==========================================================================
+   2026-12-15 제1회 선봄 AI 박람회 투표 배지 (투표 2026-12-15 ~ 12-21)
+   · 첫 화면: 히어로 바로 아래 1줄 배너 (핫딜·계산기 탐색을 가리지 않는 높이)
+   · 푸터: 공식 배지 + 한 줄 문구
+   · 마감 뒤 숨김은 index.html의 날짜 가드가 hidden 속성으로 처리합니다.
+   ========================================================================== */
+.votebar { margin: 7px 0 0; }
+.votebar[hidden], .footer-vote[hidden] { display: none; }
+.votebar-in {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid #dfe7f4;
+  border-radius: 13px;
+  background: linear-gradient(118deg, #f8fbff 0%, #eff4fc 58%, #e9f0fb 100%);
+  box-shadow: 0 1px 3px rgba(11, 26, 58, .05);
+}
+.vb-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.vb-copy strong {
+  display: block; font-size: 11.5px; font-weight: 800; line-height: 1.3;
+  letter-spacing: -0.035em; color: var(--navy); text-wrap: pretty;
+}
+.vb-em { font-size: 11px; line-height: 1; }
+.vb-dday {
+  display: inline-block; margin-right: 4px; padding: 0 5px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 900; line-height: 1.6; letter-spacing: -0.02em;
+  background: #fff3d6; color: #7a4b00; border: 1px solid #f0c975; white-space: nowrap;
+}
+.vb-sub { font-size: 10px; line-height: 1.45; color: var(--muted); }
+.vb-sub b { color: var(--navy-3); font-weight: 800; }
+/* 문구는 폭에 따라 세 단계 — 상자 높이가 46px을 넘지 않게 미리 줄을 정해 둡니다. */
+.vb-wide, .vb-ask2, .vb-ask3 { display: none; }
+@media (min-width: 412px) {
+  .vb-ask { display: none; }
+  .vb-ask2 { display: inline; }
+}
+@media (min-width: 720px) {
+  .vb-ask2 { display: none; }
+  .vb-ask3 { display: inline; }
+}
+.vb-badge {
+  flex: none; display: block; border-radius: 10px; line-height: 0;
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+.vb-badge img { display: block; width: min(220px, 40vw); height: auto; border-radius: 10px; }
+.vb-badge:hover img { box-shadow: 0 0 0 2px rgba(34, 193, 122, .35); }
+.vb-badge:active { transform: translateY(1px); }
+
+@media (min-width: 480px) {
+  .vb-wide { display: inline; }
+  .vb-copy strong { font-size: 12.5px; }
+  .vb-sub { font-size: 10.5px; }
+  .vb-badge img { width: 200px; }
+}
+@media (min-width: 720px) {
+  .votebar-in { padding: 8px 12px; gap: 12px; }
+  .vb-copy strong { font-size: 13.5px; }
+  .vb-sub { font-size: 11px; }
+  .vb-dday { font-size: 10.5px; }
+  .vb-badge img { width: 220px; }
+}
+
+/* 아주 좁은 화면(320~340px) — 배지와 문구가 한 줄에 남도록 배지만 조금 더 줄입니다. */
+@media (max-width: 340px) {
+  .vb-badge img { width: 34vw; }
+  .vb-copy strong { font-size: 11px; }
+  .vb-sub { font-size: 9.5px; }
+  .vb-dday { font-size: 9px; padding: 0 4px; }
+}
+
+/* 푸터 배지 */
+.footer-vote {
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  margin: 16px 0 4px; padding: 12px 12px 13px;
+  border: 1px solid #e2e9f5; border-radius: 14px;
+  background: #f8fafd; text-align: center;
+}
+.footer-vote-copy { font-size: 11px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+.footer-vote-badge { display: block; line-height: 0; border-radius: 10px; }
+.footer-vote-badge img { display: block; width: 220px; height: 44px; border-radius: 10px; }
+.footer-vote-badge:hover img { box-shadow: 0 0 0 2px rgba(34, 193, 122, .35); }
+@media (min-width: 560px) {
+  .footer-vote { flex-direction: row; justify-content: space-between; text-align: left; gap: 12px; }
+  .footer-vote-copy { flex: 1 1 auto; max-width: 44em; font-size: 11.5px; }
+  .footer-vote-badge { flex: none; }
+}
+
+/* 다크 모드 */
+@media (prefers-color-scheme: dark) {
+  .votebar-in { background: linear-gradient(118deg, #16202c 0%, #141d29 100%); border-color: #27333f; }
+  .vb-copy strong { color: #eaf1fb; }
+  .vb-sub { color: var(--muted); }
+  .vb-sub b { color: #cfdcf0; }
+  .vb-dday { background: #33280e; color: #f0c96a; border-color: #5b4a16; }
+  /* 배지 자체가 어두운 남색(#141b34)이라 다크 카드 위에서 경계가 사라집니다 — 1px 테두리로만 띄웁니다. */
+  .vb-badge img, .footer-vote-badge img { box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
+  .footer-vote { background: #151d27; border-color: var(--line); }
+  .footer-vote-copy { color: var(--muted); }
+}

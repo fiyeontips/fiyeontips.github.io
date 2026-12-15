@@ -134,6 +134,7 @@
   //   affiliate_click   특가 보러가기·링크 복사·추천 특가 CTA (item_id, item_title, action)
   //   tool_use          무료 도구 열기·계산                  (tool_id, action)
   //   referral_click    피클·뮤즈 시작 링크·코드 복사         (partner, action)
+  //   vote_click        선봄 AI 박람회 투표 배지              (placement: top|footer)
   //   solution_outbound 해결책 카드·숨은 돈 공식 사이트       (label, url)
   const PDF_FILE_NAME = 'fiyeon-checklist-2026.pdf';
 
@@ -176,6 +177,13 @@
           partner: ref.dataset.referral || '',
           action: ref.dataset.referralAction || 'outbound'
         });
+        return;
+      }
+
+      // 3-b) 선봄 AI 박람회 투표 배지 — 상단 1줄 배너 / 푸터 구분
+      const vote = t.closest('[data-vote]');
+      if (vote) {
+        track('vote_click', { placement: vote.dataset.vote || '' });
         return;
       }
 
