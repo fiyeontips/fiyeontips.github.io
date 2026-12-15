@@ -42,7 +42,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
 <link rel="stylesheet" href="assets/css/style.css?v=20261215a">
-<link rel="stylesheet" href="assets/css/hub.css?v=20261215b">
+<link rel="stylesheet" href="assets/css/hub.css?v=20261215c">
 
 <script type="application/ld+json">
 {
@@ -180,12 +180,81 @@
         <button class="sec-link" type="button" data-expand-deals>특가 전체 →</button>
       </div>
       <p class="deal-aff" id="dealAff">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 구매 가격은 같고, 가격·재고는 확인 날짜 이후 바뀔 수 있습니다.</p>
-      <div class="deal-grid" id="dealGrid" aria-busy="true">
-        <div class="skeleton-card"></div>
-        <div class="skeleton-card"></div>
-        <div class="skeleton-card"></div>
+      <!-- 🔥 첫 화면 특가 3건 — JS가 늦거나 꺼져 있어도 카드가 보이도록 정적 HTML로 넣어 둡니다.
+           정렬은 app.js의 renderDeals()와 같습니다(할인율 큰 순 → 확인일 최신). app.js의 pcardHTML()과 같은 마크업·클래스라
+           JS가 다시 그려도 모양이 바뀌지 않고, 데이터가 달라지면 app.js가 data-static-sig를 보고 새 카드로 교체합니다. -->
+      <div class="deal-grid" id="dealGrid" aria-busy="false" data-static-sig="deal-duplex-humidifier-turbo-4l|deal-ilwol-carbon-mat-double|deal-philips-lint-remover-gc026|s">
+        <article class="pcard" data-id="deal-duplex-humidifier-turbo-4l" tabindex="0" aria-label="듀플렉스 초음파 가습기 터보 4.0 DP-G500UH (화이트·6L) 상세 보기">
+          <div class="pcard-media"><img src="https://thumbnail.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/442361449783186-39c86539-2335-41dc-9d5b-97543f6db215.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">
+            <span class="pcard-off">78%</span>
+            <button class="pcard-heart" type="button" data-heart="deal-duplex-humidifier-turbo-4l" aria-pressed="false" aria-label="듀플렉스 초음파 가습기 터보 4.0 DP-G500UH (화이트·6L) 찜하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.9 13.6a4.7 4.7 0 0 1 0-6.7 4.9 4.9 0 0 1 6.8 0l.3.3.3-.3a4.9 4.9 0 0 1 6.8 0 4.7 4.7 0 0 1 0 6.7Z"/></svg></button>
+          </div>
+          <div class="pcard-body">
+            <div class="pbadges">
+              <span class="pbadge" data-cat="deal">🔥 특가</span>
+              <span class="pbadge pbadge-date">가격 12/13 확인</span>
+            </div>
+            <h3>듀플렉스 초음파 가습기 터보 4.0 DP-G500UH (화이트·6L)</h3>
+            <div class="pprice"><strong>39,800원</strong><s>187,800원</s></div>
+            <p class="pnote">6L 대용량</p>
+            <div class="pactions">
+              <a class="pbtn pbtn-primary" href="https://link.coupang.com/a/jonFRuoiL6" target="_blank" rel="sponsored noopener noreferrer" data-affiliate="deal-duplex-humidifier-turbo-4l" data-affiliate-name="듀플렉스 초음파 가습기 터보 4.0 DP-G500UH (화이트·6L)" data-affiliate-placement="card">보러가기 ↗</a>
+              <button class="pbtn pbtn-ghost" type="button" data-copyurl="https://link.coupang.com/a/jonFRuoiL6" data-copy-aff="deal-duplex-humidifier-turbo-4l" data-copy-aff-title="듀플렉스 초음파 가습기 터보 4.0 DP-G500UH (화이트·6L)" data-copy-aff-placement="card">링크 복사</button>
+            </div>
+            <div class="pcard-foot">
+              <span class="pcard-src">쿠팡파트너스</span>
+              <button class="pcard-detail" type="button" data-open="deal-duplex-humidifier-turbo-4l">자세히</button>
+            </div>
+          </div>
+        </article>
+        <article class="pcard" data-id="deal-ilwol-carbon-mat-double" tabindex="0" aria-label="일월 워셔블 카본 온열 전기매트 체크 그레이, 더블(140 x 180 cm) 상세 보기">
+          <div class="pcard-media"><img src="https://thumbnail10.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/95743574789240-65056824-4517-4c02-b7b3-92d68471027e.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">
+            <span class="pcard-off">59%</span>
+            <button class="pcard-heart" type="button" data-heart="deal-ilwol-carbon-mat-double" aria-pressed="false" aria-label="일월 워셔블 카본 온열 전기매트 체크 그레이, 더블(140 x 180 cm) 찜하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.9 13.6a4.7 4.7 0 0 1 0-6.7 4.9 4.9 0 0 1 6.8 0l.3.3.3-.3a4.9 4.9 0 0 1 6.8 0 4.7 4.7 0 0 1 0 6.7Z"/></svg></button>
+          </div>
+          <div class="pcard-body">
+            <div class="pbadges">
+              <span class="pbadge" data-cat="deal">🔥 특가</span>
+              <span class="pbadge pbadge-date">가격 12/13 확인</span>
+            </div>
+            <h3>일월 워셔블 카본 온열 전기매트 체크 그레이, 더블(140 x 180 cm)</h3>
+            <div class="pprice"><strong>40,480원</strong><s>99,000원</s></div>
+            <p class="pnote">내일 도착</p>
+            <div class="pactions">
+              <a class="pbtn pbtn-primary" href="https://link.coupang.com/a/jfHv9Dltq8" target="_blank" rel="sponsored noopener noreferrer" data-affiliate="deal-ilwol-carbon-mat-double" data-affiliate-name="일월 워셔블 카본 온열 전기매트 체크 그레이, 더블(140 x 180 cm)" data-affiliate-placement="card">보러가기 ↗</a>
+              <button class="pbtn pbtn-ghost" type="button" data-copyurl="https://link.coupang.com/a/jfHv9Dltq8" data-copy-aff="deal-ilwol-carbon-mat-double" data-copy-aff-title="일월 워셔블 카본 온열 전기매트 체크 그레이, 더블(140 x 180 cm)" data-copy-aff-placement="card">링크 복사</button>
+            </div>
+            <div class="pcard-foot">
+              <span class="pcard-src">쿠팡파트너스</span>
+              <button class="pcard-detail" type="button" data-open="deal-ilwol-carbon-mat-double">자세히</button>
+            </div>
+          </div>
+        </article>
+        <article class="pcard" data-id="deal-philips-lint-remover-gc026" tabindex="0" aria-label="필립스 3중날 보풀제거기 GC026/00 (로켓배송) 상세 보기">
+          <div class="pcard-media"><img src="https://thumbnail.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/489027555375394-c847365d-ce52-429b-8d27-e734d1a55990.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">
+            <span class="pcard-off">48%</span>
+            <button class="pcard-heart" type="button" data-heart="deal-philips-lint-remover-gc026" aria-pressed="false" aria-label="필립스 3중날 보풀제거기 GC026/00 (로켓배송) 찜하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.9 13.6a4.7 4.7 0 0 1 0-6.7 4.9 4.9 0 0 1 6.8 0l.3.3.3-.3a4.9 4.9 0 0 1 6.8 0 4.7 4.7 0 0 1 0 6.7Z"/></svg></button>
+          </div>
+          <div class="pcard-body">
+            <div class="pbadges">
+              <span class="pbadge" data-cat="deal">🔥 특가</span>
+              <span class="pbadge pbadge-date">가격 12/13 확인</span>
+            </div>
+            <h3>필립스 3중날 보풀제거기 GC026/00 (로켓배송)</h3>
+            <div class="pprice"><strong>12,900원</strong><s>25,000원</s></div>
+            <p class="pnote">리뷰 4.3만+</p>
+            <div class="pactions">
+              <a class="pbtn pbtn-primary" href="https://link.coupang.com/a/jiXsmDBaw0" target="_blank" rel="sponsored noopener noreferrer" data-affiliate="deal-philips-lint-remover-gc026" data-affiliate-name="필립스 3중날 보풀제거기 GC026/00 (로켓배송)" data-affiliate-placement="card">보러가기 ↗</a>
+              <button class="pbtn pbtn-ghost" type="button" data-copyurl="https://link.coupang.com/a/jiXsmDBaw0" data-copy-aff="deal-philips-lint-remover-gc026" data-copy-aff-title="필립스 3중날 보풀제거기 GC026/00 (로켓배송)" data-copy-aff-placement="card">링크 복사</button>
+            </div>
+            <div class="pcard-foot">
+              <span class="pcard-src">쿠팡파트너스</span>
+              <button class="pcard-detail" type="button" data-open="deal-philips-lint-remover-gc026">자세히</button>
+            </div>
+          </div>
+        </article>
       </div>
-      <button class="row-more" id="dealMore" type="button" hidden>특가 전체 보기 →</button>
+      <button class="row-more" id="dealMore" type="button" data-expand-deals aria-expanded="false" hidden>특가 전체 보기 →</button>
     </section>
   </section>
 
@@ -302,16 +371,22 @@
 
   <section class="howto" id="howto" aria-labelledby="howtoTitle">
     <h2 id="howtoTitle">이 화면 이렇게 쓰면 됩니다</h2>
-    <ul>
-      <li><strong>위 4칸 탭</strong>으로 핫딜·3일마감·계산기·해결책을 한 번에 하나씩 봅니다. 탭·칩·검색 결과의 숫자는 모두 같은 데이터에서 다시 계산합니다.</li>
-      <li><strong>3일마감 탭</strong>은 오늘부터 3일 안에 끝나는 항목만 보여 줍니다. 마감일이 더 남은 항목까지 보려면 목록 위 <strong>[전체 보기]</strong>를 누르세요.</li>
-      <li><strong>검색</strong>은 특가·생필품·경품·가이드와 계산기·해결책까지 한 번에 찾습니다. 검색어를 지우면 보던 탭으로 돌아갑니다.</li>
-      <li><strong>카드를 누르면</strong> 사이트 안에서 요약·정답·참여 순서를 먼저 보여 줍니다. 다 읽은 뒤에만 바깥으로 나갑니다.</li>
-      <li><strong>특가 카드</strong>는 상품 사진·할인율·가격과 <strong>가격 확인일</strong>을 함께 보여 주고, [보러가기]로 바로 열거나 [링크 복사]로 담아 둘 수 있습니다.</li>
-      <li><strong>마감일이 지난 항목</strong>은 목록에 올리지 않고, 확인일이 3일을 넘은 카드는 확인일과 ‘재확인 전’ 표시를 함께 붙입니다.</li>
-      <li><strong>하트</strong>를 누르면 이 기기에 저장됩니다. 상단 하트로 찜한 것만 모아 보면 다시 누를 때 원래 화면으로 돌아옵니다.</li>
-      <li><strong>가격·마감·경품</strong>은 각 사이트 사정으로 바뀝니다. 신청 전에 카드의 ‘확인’ 날짜와 원문 안내를 함께 봐 주세요.</li>
-    </ul>
+    <!-- 모바일 스크롤을 줄이려고 앞 2줄만 펼쳐 두고, 자세한 사용법 8가지는 <details>로 접어 둡니다(내용은 HTML에 그대로 있어 검색에도 잡힙니다). -->
+    <p class="howto-lead"><strong>위 4칸 탭</strong>으로 오늘 볼 것만 고르고, <strong>카드를 누르면</strong> 사이트 안에서 요약·정답부터 확인합니다.</p>
+    <p class="howto-lead">숫자는 모두 같은 데이터에서 다시 계산하고, <strong>하트</strong>로 찜한 것은 이 기기에만 저장됩니다.</p>
+    <details class="howto-more">
+      <summary>사용법 자세히 보기 (8가지)</summary>
+      <ul>
+        <li><strong>위 4칸 탭</strong>으로 핫딜·3일마감·계산기·해결책을 한 번에 하나씩 봅니다. 탭·칩·검색 결과의 숫자는 모두 같은 데이터에서 다시 계산합니다.</li>
+        <li><strong>3일마감 탭</strong>은 오늘부터 3일 안에 끝나는 항목만 보여 줍니다. 마감일이 더 남은 항목까지 보려면 목록 위 <strong>[전체 보기]</strong>를 누르세요.</li>
+        <li><strong>검색</strong>은 특가·생필품·경품·가이드와 계산기·해결책까지 한 번에 찾습니다. 검색어를 지우면 보던 탭으로 돌아갑니다.</li>
+        <li><strong>카드를 누르면</strong> 사이트 안에서 요약·정답·참여 순서를 먼저 보여 줍니다. 다 읽은 뒤에만 바깥으로 나갑니다.</li>
+        <li><strong>특가 카드</strong>는 상품 사진·할인율·가격과 <strong>가격 확인일</strong>을 함께 보여 주고, [보러가기]로 바로 열거나 [링크 복사]로 담아 둘 수 있습니다.</li>
+        <li><strong>마감일이 지난 항목</strong>은 목록에 올리지 않고, 확인일이 3일을 넘은 카드는 확인일과 ‘재확인 전’ 표시를 함께 붙입니다.</li>
+        <li><strong>하트</strong>를 누르면 이 기기에 저장됩니다. 상단 하트로 찜한 것만 모아 보면 다시 누를 때 원래 화면으로 돌아옵니다.</li>
+        <li><strong>가격·마감·경품</strong>은 각 사이트 사정으로 바뀝니다. 신청 전에 카드의 ‘확인’ 날짜와 원문 안내를 함께 봐 주세요.</li>
+      </ul>
+    </details>
   </section>
 
   <!-- AI 비서 2종 — 푸터 위 슬림 1줄 배너 -->
@@ -407,6 +482,6 @@
 })();
 </script>
 <script src="assets/js/tools.js?v=20261214a" defer></script>
-<script src="assets/js/app.js?v=20261215b" defer></script>
+<script src="assets/js/app.js?v=20261215c" defer></script>
 </body>
 </html>

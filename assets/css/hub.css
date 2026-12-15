@@ -471,6 +471,30 @@ main { padding-bottom: 44px; }
 .howto li::before { background: var(--green); }
 .howto strong { color: var(--navy); }
 
+/* 사용법 접기 — 앞 2줄만 보이고 자세한 8가지는 <details>로 접습니다(모바일 스크롤 절약). */
+.howto-lead { font-size: 12px; line-height: 1.6; color: var(--muted); }
+.howto-lead + .howto-lead { margin-top: 3px; }
+.howto-more { margin-top: 11px; border-top: 1px dashed var(--line); }
+.howto-more > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 0 0; cursor: pointer; list-style: none;
+  font-size: 12px; font-weight: 800; color: var(--green-deep);
+}
+.howto-more > summary::-webkit-details-marker { display: none; }
+.howto-more > summary::marker { content: ""; }
+.howto-more > summary:hover { color: var(--green); }
+.howto-more > summary:focus-visible { outline: 2px solid var(--green-line); outline-offset: 3px; border-radius: 6px; }
+.howto-more > summary::after {
+  content: ""; flex: none; width: 7px; height: 7px; margin-top: -3px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg); transition: transform .18s ease;
+}
+.howto-more[open] > summary::after { margin-top: 0; transform: rotate(-135deg); }
+.howto-more > ul { margin-top: 9px; }
+@media (prefers-reduced-motion: reduce) {
+  .howto-more > summary::after { transition: none; }
+}
+
 /* --------------------- 상단 협업·체험단 문의 배지 --------------------- */
 .collab-badge {
   display: inline-flex; align-items: center; gap: 4px;

@@ -584,14 +584,26 @@
 
     // 첫 화면을 1화면으로 유지하려고 기본은 3건만, 나머지는 [전체 보기]로 펼칩니다.
     const show = state.dealsExpanded ? list : list.slice(0, 3);
-    grid.innerHTML = show.map(pcardHTML).join('');
+    // index.html에 넣어 둔 정적 카드(첫 3건)와 같은 목록이면 그대로 둡니다.
+    // 같은 내용으로 innerHTML을 다시 넣으면 카드 등장 애니메이션이 한 번 더 돌아 화면이 깜빡이기 때문입니다.
+    // 데이터·찜 상태·펼침 상태가 하나라도 달라지면 아래에서 새로 그립니다.
+    const sig = show.map((it) => it.id + (state.favs.has(it.id) ? '+' : '')).join('|') +
+      '|' + (state.dealsExpanded ? 'x' : 's');
+    if (!(grid.dataset.staticSig && grid.dataset.staticSig === sig && grid.childElementCount)) {
+      grid.innerHTML = show.map(pcardHTML).join('');
+      delete grid.dataset.staticSig;
+    }
     const more = $('#dealMore');
     if (more) {
       more.hidden = list.length <= 3;
       more.textContent = state.dealsExpanded ? '특가 접기 ↑' : '특가·생필품 ' + list.length + '건 전체 보기 →';
       more.setAttribute('aria-expanded', String(state.dealsExpanded));
     }
-    $$('[data-expand-deals]').forEach((b) => { b.hidden = list.length <= 3 && !state.dealsExpanded; });
+    // 상단 [특가 전체 →]는 펼친 뒤 숨기고, 목록 아래 [특가 접기 ↑]는 접을 수 있게 남겨 둡니다.
+    $$('[data-expand-deals]').forEach((b) => {
+      if (b.id === 'dealMore') return;
+      b.hidden = list.length <= 3 && !state.dealsExpanded;
+    });
   }
 
   /* ==================== 상단 4칸 목적 탭 · 해시 라우팅 ==================== */
@@ -874,7 +886,7 @@
       if (!e.target.closest('[data-expand-deals]')) return;
       state.dealsExpanded = !state.dealsExpanded;
       renderDeals();
-      if (state.dealsExpanded) $$('[data-expand-deals]').forEach((b) => { b.hidden = true; });
+      if (state.dealsExpanded) $$('[data-expand-deals]').forEach((b) => { if (b.id !== 'dealMore') b.hidden = true; });
     });
   }
 
@@ -2049,6 +2061,7 @@
     const dealGrid = $('#dealGrid');
     if (dealGrid) {
       dealGrid.setAttribute('aria-busy', 'false');
+      delete dealGrid.dataset.staticSig;   // 정적 카드와 다른 내용이므로 다음 렌더에서 새로 그립니다.
       dealGrid.innerHTML = errHtml;
     }
     const cards = $('#cards');
