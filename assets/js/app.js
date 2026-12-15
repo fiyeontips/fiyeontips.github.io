@@ -282,10 +282,30 @@
   }
   function soonCount() { return soonItems().length; }
 
+  function itemQuickMeta(it) {
+    const d = it.detail || {};
+    const hasAnswer = Array.isArray(d.answer) && d.answer.length > 0;
+    const url = String(it.url || '');
+    const steps = Array.isArray(d.steps) ? d.steps : [];
+    const stepsText = steps.join(' ');
+    const noLogin = (url.indexOf('forms.gle') >= 0 || url.indexOf('docs.google.com/forms') >= 0) &&
+      !/캡처|구독|팔로우|로그인/.test(stepsText);
+    const fast = it.cat === 'quiz' && !/캡처/.test(stepsText) && (
+      hasAnswer || d.type === 'quiz' || (steps.length > 0 && steps.length <= 3) ||
+      /1분|초간단/.test((it.summary || '') + ' ' + ((d.highlights || []).join(' ')))
+    );
+    return { hasAnswer, answerText: hasAnswer ? d.answer.join(' · ') : '', noLogin, fast };
+  }
+  function isQuickItem(it) {
+    const qm = itemQuickMeta(it);
+    return qm.hasAnswer || (qm.noLogin && it.cat === 'quiz') || qm.fast;
+  }
+  function quickCount() { return activeItems().filter(isQuickItem).length; }
+
   function filtered() {
     let list = activeItems();
     const q = state.query.trim().toLowerCase();
-    // 한 번에 한 조건만 씁니다: 검색 > 찜 > 3일 내 마감 > 카테고리.
+    // 한 번에 한 조건만 씁니다: 검색 > 찜 > 3일 내 마감 > 1분 컷 > 카테고리.
     // (예전에는 찜과 카테고리가 겹쳐 '찜 4건'인데 화면엔 2건이 나오는 식으로 숫자가 어긋났습니다.)
     if (state.favOnly) {
       list = list.filter((it) => state.favs.has(it.id));
@@ -294,6 +314,8 @@
         const ids = new Set(soonItems().map((it) => it.id));
         list = list.filter((it) => ids.has(it.id));
         if (state.activeCat !== 'all') list = list.filter((it) => it.cat === state.activeCat);
+      } else if (state.scope === 'quick') {
+        list = list.filter(isQuickItem);
       } else if (state.scope === 'cat' && state.activeCat !== 'all') {
         list = list.filter((it) => it.cat === state.activeCat);
       }
@@ -415,18 +437,30 @@
     const nav = $('#tabs');
     if (!nav) return;
     const visible = state.categories.filter((c) => c.id === 'all' || catCount(c.id) > 0);
-    nav.innerHTML = visible.map((c) => {
+    const filtering = !!state.query.trim() || state.favOnly;
+    const qn = quickCount();
+    const chips = [];
+    visible.forEach((c) => {
       const n = catCount(c.id);
       const label = (c.emoji ? c.emoji + ' ' : '') + c.name;
       // 칩은 '카테고리'만 나타냅니다. 3일 내 마감·검색·찜처럼 칩이 아닌 상태는 위 필터 줄에 적습니다.
-      const filtering = !!state.query.trim() || state.favOnly;
       const on = !filtering && (state.scope === 'cat' ? state.activeCat === c.id : (state.scope === 'all' && c.id === 'all'));
-      return '<button class="tab" type="button" data-cat="' + esc(c.id) + '"' +
+      chips.push('<button class="tab" type="button" data-cat="' + esc(c.id) + '"' +
         ' aria-pressed="' + (on ? 'true' : 'false') + '" aria-selected="' + (on ? 'true' : 'false') + '">' +
-        esc(label) + '<span class="tab-n">' + n + '</span></button>';
-    }).join('');
-    const filtering = !!state.query.trim() || state.favOnly;
-    const activeBtn = filtering ? null : nav.querySelector('[data-cat="' + CSS.escape(state.activeCat === 'all' && state.scope === 'soon' ? 'all' : state.activeCat) + '"]');
+        esc(label) + '<span class="tab-n">' + n + '</span></button>');
+      if (c.id === 'all' && qn > 0) {
+        const qOn = !filtering && state.scope === 'quick';
+        chips.push('<button class="tab tab-quick" type="button" data-quick="1"' +
+          ' aria-pressed="' + (qOn ? 'true' : 'false') + '" aria-selected="' + (qOn ? 'true' : 'false') + '">' +
+          '⚡ 1분 컷<span class="tab-n">' + qn + '</span></button>');
+      }
+    });
+    nav.innerHTML = chips.join('');
+    const activeBtn = filtering ? null : (
+      state.scope === 'quick'
+        ? nav.querySelector('[data-quick="1"]')
+        : nav.querySelector('[data-cat="' + CSS.escape(state.activeCat === 'all' && state.scope === 'soon' ? 'all' : state.activeCat) + '"]')
+    );
     if (activeBtn) {
       const navRect = nav.getBoundingClientRect();
       const btnRect = activeBtn.getBoundingClientRect();
@@ -523,6 +557,13 @@
     const thumb = it.thumb
       ? '<img class="card-thumb" src="' + esc(it.thumb) + '" alt="" width="76" height="76" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">'
       : '';
+    const qm = it.cat === 'quiz' ? itemQuickMeta(it) : null;
+    const qpills = [];
+    if (qm) {
+      if (qm.hasAnswer) qpills.push('<span class="qpill qpill-ans">✅ 정답 ' + esc(qm.answerText) + '</span>');
+      if (qm.noLogin) qpills.push('<span class="qpill qpill-nologin">🔓 로그인X</span>');
+      if (qm.fast) qpills.push('<span class="qpill qpill-fast">⚡ 1분 컷</span>');
+    }
     return '<article class="card" data-id="' + esc(it.id) + '" tabindex="0" aria-label="' + esc(it.title) + ' 상세 보기">' +
       '<div class="card-top">' +
         '<span class="card-cat" data-cat="' + esc(it.cat) + '">' + esc((c.emoji ? c.emoji + ' ' : '') + c.name) + '</span>' +
@@ -533,6 +574,7 @@
           '<h3>' + esc(it.title) + '</h3>' +
           '<div class="card-value"><strong>' + esc(it.value || '') + '</strong>' +
             (it.valueNote ? '<span>' + esc(it.valueNote) + '</span>' : '') + '</div>' +
+          (qpills.length ? '<div class="card-qpills">' + qpills.join('') + '</div>' : '') +
           '<p class="card-summary">' + esc(it.summary || '') + '</p>' +
           ((it.meta && it.meta.length) ? '<div class="card-tags">' + it.meta.map((m) => '<span>' + esc(m) + '</span>').join('') + '</div>' : '') +
         '</div>' +
@@ -743,6 +785,19 @@
     state.prevView = null;
     // 검색 중에 칩을 누르면 검색어를 말없이 지우지 않고, 무엇이 바뀌었는지 알려 줍니다.
     if (hadQuery) { clearSearchInput(); toast('검색어를 지우고 ‘' + catName + '’ 목록을 열었어요.'); }
+    renderList();
+    state.listRendered = true;
+    if (state.panel !== 'list') setPanel('list', { push: true });
+    else setUrlHash(panelHash(), true);
+  }
+
+  function selectQuick() {
+    const hadQuery = !!state.query.trim();
+    state.scope = 'quick';
+    state.activeCat = 'all';
+    state.favOnly = false;
+    state.prevView = null;
+    if (hadQuery) { clearSearchInput(); toast('검색어를 지우고 ‘1분 컷’ 목록을 열었어요.'); }
     renderList();
     state.listRendered = true;
     if (state.panel !== 'list') setPanel('list', { push: true });
@@ -960,6 +1015,7 @@
     if (state.favOnly) { text = '찜한 항목만 보고 있어요'; label = '해제'; }
     else if (state.query.trim()) { text = '검색 중 — ‘' + state.query.trim() + '’'; label = '검색 지우기'; }
     else if (state.scope === 'soon') { text = '3일 내 마감만 보고 있어요 · ' + soonCount() + '건'; label = '전체 ' + activeItems().length + '건 보기'; }
+    else if (state.scope === 'quick') { text = '⚡ 1분 컷만 보고 있어요 · ' + quickCount() + '건'; label = '전체 ' + activeItems().length + '건 보기'; }
     bar.hidden = !text;
     if (txt) txt.textContent = text;
     if (btn) {
@@ -978,6 +1034,7 @@
     if (q) title = '‘' + q + '’ 검색 결과';
     else if (state.favOnly) title = '찜한 항목';
     else if (state.scope === 'soon') title = '3일 내 마감';
+    else if (state.scope === 'quick') title = '⚡ 1분 컷';
     else if (state.scope === 'cat') title = cat.name;
     else title = '전체';
     $('#listTitle').textContent = title;
@@ -1026,6 +1083,8 @@
         sub.innerHTML = '이 기기에 저장된 찜 목록입니다 · 상단 하트를 다시 누르면 원래 화면으로 돌아갑니다.';
       } else if (state.scope === 'soon') {
         sub.innerHTML = '<b>' + today().slice(5).replace('-', '/') + ' 기준 3일 내 마감 ' + list.length + '건</b> · 전체 ' + total + '건 중 · 마감일 미확인 건은 [전체 ' + total + '건 보기]에서';
+      } else if (state.scope === 'quick') {
+        sub.innerHTML = '정답 공개 · 로그인 없이 1분 안에 끝나는 항목 <b>' + list.length + '건</b>만 모았습니다.';
       } else if (state.scope === 'cat') {
         sub.innerHTML = '‘' + esc(cat.name) + '’ ' + list.length + '건 · 확인일이 3일 넘은 카드는 확인일을 함께 표시합니다.';
       } else {
@@ -2143,6 +2202,8 @@
 
     // 카테고리 칩은 목록 패널 안에서만 전환합니다(패널을 벗어나지 않음).
     $('#tabs').addEventListener('click', (e) => {
+      const q = e.target.closest('[data-quick]');
+      if (q) { selectQuick(); return; }
       const t = e.target.closest('[data-cat]');
       if (t) selectCat(t.dataset.cat);
     });

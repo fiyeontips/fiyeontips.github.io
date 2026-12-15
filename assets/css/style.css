@@ -364,6 +364,20 @@ main { padding-bottom: 40px; }
 .card-tags span {
   font-size: 10.5px; color: #5f6879; background: #f6f3ea; border-radius: 5px; padding: 2.5px 6px;
 }
+.card-qpills { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 4px; }
+.qpill {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 11px; font-weight: 800; line-height: 1.25;
+  padding: 3px 7px; border-radius: 6px; letter-spacing: -0.02em;
+}
+.qpill-ans { background: #e8f7ee; color: #0c6b3f; border: 1px solid #bde5cd; }
+.qpill-nologin { background: #eaf3fc; color: #165694; border: 1px solid #c3dcf6; }
+.qpill-fast { background: #fff4df; color: #945200; border: 1px solid #f4d9a6; }
+@media (prefers-color-scheme: dark) {
+  .qpill-ans { background: #133524; color: #7ee3ad; border-color: #1f5c3e; }
+  .qpill-nologin { background: #13293f; color: #84c0ff; border-color: #21496e; }
+  .qpill-fast { background: #36270e; color: #ffd07b; border-color: #5e4214; }
+}
 .card-foot {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   margin-top: auto; padding-top: 9px; border-top: 1px dashed var(--line);
