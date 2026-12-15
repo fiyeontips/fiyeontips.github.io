@@ -6,7 +6,7 @@
 > - 모든 건수는 `data/items.json`·`data/site.json`·`data/solutions.json`에서 계산합니다(HTML/JS에 숫자 하드코딩 없음). `items.json`은 62건(특가 4·생필품 2·경품 50·가이드 6)입니다.
 > - `0원 체험단` 카테고리는 항목 0건이라 화면에 나오지 않으며, 소개·문의·404·검색 안내에서도 체험단 문구를 쓰지 않습니다(가이드 콘텐츠에만 남음).
 > - 헤더 오른쪽 메일 아이콘은 `mailto:` 대신 `contact.html`로 이동합니다.
-> - 상단 목적 탭은 `핫딜(#deals)`·`3일마감(#ending)`·`계산기(#tools)`·`해결책(#solutions)`이고, 개별 계산기는 `#tool-yearend`처럼 딥링크됩니다. 아래의 데이터 예시·`trial` CTA·`collab-badge` 설명은 과거 기록입니다.
+> - 상단 목적 탭은 `핫딜(#deals)`·`3일마감(#ending)`·`계산기(#tools)`·`핵심 가이드(#solutions)`이고(핵심 가이드는 맨 뒤 칸), 개별 계산기는 `#tool-yearend`처럼 딥링크됩니다. 아래의 데이터 예시·`trial` CTA·`collab-badge` 설명은 과거 기록입니다.
 
 - **라이브**: https://fiyeontips.github.io/
 - **구성**: 순수 HTML/CSS/JS (빌드 없음) + `data/*.json`
@@ -38,13 +38,13 @@ data/
   categories.json          탭(카테고리) 정의 — essentials(생필품) 포함
   site.json                브랜드·제휴 고지·도구 메타(dealTags/dealIds)·ga4_id·시즌 TOP3·채널
   items.json               카드 목록 (이 파일만 고치면 사이트가 바뀝니다)
-  solutions.json           글 주제별 1분 해결책 (#solutions) — 항목만 추가하면 카드가 자동 생성
+  solutions.json           글 주제별 핵심 가이드 (#solutions) — 항목만 추가하면 카드가 자동 생성
 ```
 
 ### 2026-12 리뉴얼 메모
 
 - `index.html`은 `style.css` → `hub.css` 순서로 읽습니다. **화면 모양은 `hub.css`에서 고치고, 도구·모달 내부 규칙은 `style.css`에 그대로 둡니다.**
-- 상단 첫 화면(Above the Fold)은 **슬림 히어로(한 줄 카피 + PDF 무료 받기 CTA + 진행/마감 통계 1줄)** → **핵심 메뉴 2×2 그리드**(계산기 6종 · 1분 해결책 · 경품·퀴즈 · 오늘 특가) → **AI 비서 슬림 카드 1장**(`section.aibene`) → 제휴 고지 1줄 캡션 → **오늘의 특가**(할인율 높은 순) → 도구 → **숨은 내 돈 공식 조회 모음**(`section.money` · `#hiddenMoney`) → 해결책 → 시즌 → 목록 순서입니다. 모바일 390×844에서 PDF 버튼과 특가 첫 카드가 스크롤 없이 보이도록 여백을 잡았으니, 히어로에 요소를 더 넣을 때는 이 높이를 다시 확인하세요.
+- 상단 첫 화면(Above the Fold)은 **슬림 히어로(한 줄 카피 + PDF 무료 받기 CTA + 진행/마감 통계 1줄)** → **핵심 메뉴 2×2 그리드**(계산기 6종 · 핵심 가이드 · 경품·퀴즈 · 오늘 특가) → **AI 비서 슬림 카드 1장**(`section.aibene`) → 제휴 고지 1줄 캡션 → **오늘의 특가**(할인율 높은 순) → 도구 → **숨은 내 돈 공식 조회 모음**(`section.money` · `#hiddenMoney`) → 핵심 가이드 → 시즌 → 목록 순서입니다. 모바일 390×844에서 PDF 버튼과 특가 첫 카드가 스크롤 없이 보이도록 여백을 잡았으니, 히어로에 요소를 더 넣을 때는 이 높이를 다시 확인하세요.
 - 특가·생필품 카드는 `data/items.json`의 `cat:"deal"|"essentials"` 항목이면 자동으로 사진·할인율·가격·[보러가기]/[링크 복사] 카드로 그려집니다. `thumb`에 상품 이미지 URL을 넣으면 사진이 뜨고, 없으면 대체 타일이 나옵니다.
 - `#solutions`, `#solutions-<id>` 해시 딥링크와 `items.json`·`solutions.json` 스키마는 리뉴얼 전과 같습니다.
 - **AI 비서 슬림 카드 1장** — `index.html`의 `<section class="aibene" id="aiBenefit">`(히어로·4개 분기 버튼 **바로 아래**). 피클(`pickle.com/i/…`), 뮤즈(`muse.ai/join`, `data-code="JYLW79"` 원클릭 복사)가 카드 1장 안에 들어 있고, 코드 복사는 `app.js`의 `initAssistCard()`, 스타일은 `hub.css`의 `.aibene*` 묶음(560px 이상 2단)입니다. **푸터 위 독립 홍보 섹션(`.assist`)은 넣지 않습니다 — 같은 내용이 두 번 보이면 광고로 읽힙니다.** 링크·코드를 바꿀 때는 `href`·`data-code`·버튼 글자를 함께 고칩니다.
@@ -218,9 +218,9 @@ git push origin main
 
 ---
 
-## 6. 글 주제별 1분 해결책 (data/solutions.json)
+## 6. 글 주제별 핵심 가이드 (data/solutions.json)
 
-블로그·티스토리·SNS 글에서 `https://fiyeontips.github.io/#solutions-<id>` 로 들어오면 그 글 주제의 카드가 바로 열립니다(카드 강조 + 체크리스트 펼침). `#solutions`만 붙이면 보드 맨 위로 이동합니다.
+블로그·티스토리·SNS 글에서 `https://fiyeontips.github.io/#solutions-<id>` 로 들어오면 그 글 주제의 카드가 바로 열립니다(카드 강조 + 체크리스트 펼침). `#solutions`만 붙이면 보드 맨 위로 이동합니다. **카드를 `"hidden": true` 로 정리해도 이 딥링크는 그대로 살아 있습니다(그 카드 한 장만 열림).**
 
 **`data/solutions.json`의 `items` 배열에 항목 하나만 추가하면 카드가 자동으로 그려집니다.** `app.js`는 건드리지 않습니다.
 
@@ -260,6 +260,7 @@ git push origin main
 | `deals` | | `items.json`의 특가 id. 썸네일·가격·쿠팡 파트너스 대가성 문구가 자동으로 붙습니다 |
 | `opensAt` / `startDate` | | `12/8(화) 11:00 오픈`·`12/16(수)부터`처럼 배지를 자동 계산합니다 |
 | `deadline` | | `YYYY-MM-DD`. 지나면 카드가 자동으로 숨겨지고 하단에 건수가 표시됩니다. `null`이면 상시 |
+| `hidden` | | `true`면 목록·개수에서 빠지고 `#solutions-<id>` 딥링크로만 열립니다. 카드를 지우지 말고 이 값으로 정리하세요 |
 | `postUrl` / `postLabel` | | 원문 글 링크. 없으면 확인 날짜만 표시됩니다 |
 | `tool` / `toolLabel` | | 카드 안에 계산기 버튼을 붙입니다(예: `"tool": "yearend"`, `"toolLabel": "내 예상 환급액 30초 계산"`). `site.json`의 `tools[].id`와 같아야 합니다 |
 | `callout` | | `{ title, text }` — 알뜰폰 제외처럼 놓치면 손해인 한 가지 |

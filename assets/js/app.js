@@ -135,7 +135,7 @@
   //   tool_use          무료 도구 열기·계산                  (tool_id, action)
   //   referral_click    피클·뮤즈 시작 링크·코드 복사         (partner, action)
   //   vote_click        선봄 AI 박람회 투표 배지              (placement: top|footer)
-  //   solution_outbound 해결책 카드·숨은 돈 공식 사이트       (label, url)
+  //   solution_outbound 핵심 가이드 카드·숨은 돈 공식 사이트    (label, url)
   const PDF_FILE_NAME = 'fiyeon-checklist-2026.pdf';
 
   function clip(s, n) {
@@ -187,7 +187,7 @@
         return;
       }
 
-      // 4) 공식 사이트로 바로 나가기 — 해결책 카드, 숨은 돈 공식 조회 모음
+      // 4) 공식 사이트로 바로 나가기 — 핵심 가이드 카드, 숨은 돈 공식 조회 모음
       const solLink = t.closest('#solList a.sol-link');
       const moneyLink = solLink ? null : t.closest('#hiddenMoney a.mcard');
       const outLink = solLink || moneyLink;
@@ -228,7 +228,7 @@
     state.categories = (cats.categories || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
     state.items = items.items || [];
     state.site = site;
-    // 해결책 보드는 기다리지 않습니다 — 이 파일이 느리거나 없어도 목록·도구는 바로 뜨게.
+    // 핵심 가이드 보드는 기다리지 않습니다 — 이 파일이 느리거나 없어도 목록·도구는 바로 뜨게.
     loadSolutions(bust).then(afterSolutionsLoad, afterSolutionsLoad);
   }
 
@@ -243,7 +243,7 @@
     }
   }
 
-  // 해결책 보드는 별도 파일입니다. 이 파일이 없거나 깨져도 목록·도구는 그대로 뜨게 합니다.
+  // 핵심 가이드 보드는 별도 파일입니다. 이 파일이 없거나 깨져도 목록·도구는 그대로 뜨게 합니다.
   async function loadSolutions(bust) {
     state.solChecks = loadSolChecks();
     try {
@@ -607,7 +607,8 @@
   }
 
   /* ==================== 상단 4칸 목적 탭 · 해시 라우팅 ==================== */
-  // 순수 A안: 헤더 1줄 + 목적 탭 4칸(특가·3일마감·계산기·해결책) + 선택한 탭 내용만 표시.
+  // 순수 A안: 헤더 1줄 + 목적 탭 4칸(특가·3일마감·계산기·핵심 가이드) + 선택한 탭 내용만 표시.
+  // 핵심 가이드(#solutions)는 맨 뒤 칸입니다 — 첫 화면의 '오늘 마감·0원 혜택·생활 특가' 동선을 가리지 않게.
   // 탭을 벗어나 보이지 않는 패널도 DOM에는 그대로 남겨 SEO·딥링크를 지킵니다.
   const PANELS = {
     deals: '#panel-deals',
@@ -649,7 +650,6 @@
     const deals = activeItems().filter((it) => DEAL_CATS.indexOf(it.cat) >= 0).length;
     const soon = soonCount();
     const tools = ((state.site && state.site.tools) || []).length;
-    const sols = state.solutions.filter((s) => !solStatus(s).hidden).length;
     const set = (sel, v) => {
       const el = $(sel);
       if (el) { el.hidden = false; el.textContent = String(v); }
@@ -657,7 +657,8 @@
     set('#ptDeals', deals);
     set('#ptSoon', soon);
     set('#ptTools', tools);
-    set('#ptSols', state.solutionsLoaded ? sols : 14);
+    // 핵심 가이드 칸은 4개 탭 폭(390px에서 83px)에 '핵심 가이드'를 온전히 넣으려고 숫자 배지를 뻐습니다.
+    // 건수는 #panel-solutions 머리글(#solsCount)과 검색 결과에서 그대로 보입니다.
   }
 
   // 4칸 탭을 바꿀 때는 탭 바가 헤더 바로 아래에 붙은 위치까지 스크롤합니다.
@@ -892,7 +893,7 @@
 
   function matchWords(hay, words) { return words.every((w) => hay.indexOf(w) >= 0); }
 
-  // 검색은 특가·경품·가이드(항목)와 계산기·해결책을 함께 봅니다.
+  // 검색은 특가·경품·가이드(항목)와 계산기·핵심 가이드를 함께 봅니다.
   // (그래서 안내 문구에도 범위를 그대로 적습니다.)
   function searchExtras(q) {
     const words = String(q).toLowerCase().split(/\s+/).filter(Boolean);
@@ -900,7 +901,7 @@
       [t.title, t.desc, t.badge, (t.dealTags || []).join(' ')].join(' ').toLowerCase(), words));
     const sols = state.solutions.filter((s) => !solStatus(s).hidden && solMatches(s, String(q).toLowerCase()));
     if (!tools.length && !sols.length) return { html: '', tools: 0, sols: 0 };
-    let html = '<section class="search-extra" aria-label="계산기·해결책 검색 결과">';
+    let html = '<section class="search-extra" aria-label="계산기·핵심 가이드 검색 결과">';
     if (tools.length) {
       html += '<h3 class="se-h"><span aria-hidden="true">🧮</span> 계산기 ' + tools.length + '개</h3><div class="se-list">' +
         tools.map((t) => '<button class="se-item" type="button" data-open-tool="' + esc(t.id) + '">' +
@@ -909,7 +910,7 @@
           '<span class="se-go" aria-hidden="true">→</span></button>').join('') + '</div>';
     }
     if (sols.length) {
-      html += '<h3 class="se-h"><span aria-hidden="true">💡</span> 해결책 ' + sols.length + '건</h3><div class="se-list">' +
+      html += '<h3 class="se-h"><span aria-hidden="true">💡</span> 핵심 가이드 ' + sols.length + '건</h3><div class="se-list">' +
         sols.slice(0, 4).map((s) => '<button class="se-item" type="button" data-sol-jump="' + esc(s.id) + '">' +
           '<span class="se-em" aria-hidden="true">' + esc(s.emoji || '💡') + '</span>' +
           '<span class="se-tx"><b>' + esc(s.topic || s.title || '') + '</b><span>' + esc(s.summary || '') + '</span></span>' +
@@ -931,13 +932,13 @@
     if (q) {
       const sugs = ['가습기', '연말정산', '전기요금', '실업급여', '고향사랑'];
       return '<div class="empty"><strong>‘' + esc(q) + '’ 검색 결과가 없어요</strong>' +
-        '<p>검색은 특가·생필품·경품·가이드와 계산기·해결책까지 함께 봅니다. 검색어를 줄이거나 아래에서 다시 찾아보세요.</p>' +
+        '<p>검색은 특가·생필품·경품·가이드와 계산기·핵심 가이드까지 함께 봅니다. 검색어를 줄이거나 아래에서 다시 찾아보세요.</p>' +
         '<div class="empty-sugs"><span>추천 검색어</span>' +
           sugs.map((s) => '<button type="button" data-sug="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>' +
         '<div class="empty-acts">' +
           '<button class="detail-btn" type="button" data-empty="clear">검색어 지우기</button>' +
           '<button class="detail-btn ghost" type="button" data-empty="tools">계산기에서 찾기</button>' +
-          '<button class="detail-btn ghost" type="button" data-empty="solutions">해결책에서 찾기</button>' +
+          '<button class="detail-btn ghost" type="button" data-empty="solutions">핵심 가이드에서 찾기</button>' +
           '<button class="detail-btn ghost" type="button" data-empty="deals">특가 보기</button>' +
         '</div></div>';
     }
@@ -1019,8 +1020,8 @@
         const bits = [];
         if (list.length) bits.push('특가·경품·가이드 ' + list.length + '건');
         if (extras.tools) bits.push('계산기 ' + extras.tools + '개');
-        if (extras.sols) bits.push('해결책 ' + extras.sols + '건');
-        sub.innerHTML = '항목 ' + total + ' · 계산기 ' + toolsN + ' · 해결책 ' + solsN + '에서 찾음 — ' + (bits.join(', ') || '결과 없음');
+        if (extras.sols) bits.push('핵심 가이드 ' + extras.sols + '건');
+        sub.innerHTML = '항목 ' + total + ' · 계산기 ' + toolsN + ' · 핵심 가이드 ' + solsN + '에서 찾음 — ' + (bits.join(', ') || '결과 없음');
       } else if (state.favOnly) {
         sub.innerHTML = '이 기기에 저장된 찜 목록입니다 · 상단 하트를 다시 누르면 원래 화면으로 돌아갑니다.';
       } else if (state.scope === 'soon') {
@@ -1283,8 +1284,10 @@
     '</section>';
   }
 
-  /* --------------------- 글 주제별 1분 해결책 (#solutions) --------------------- */
+  /* --------------------- 글 주제별 핵심 가이드 (#solutions) --------------------- */
   // data/solutions.json 만 고치면 카드가 자동으로 늘어납니다. 아래 코드는 수정하지 않아도 됩니다.
+  // 카드를 목록에서 빼려면 항목에 "hidden": true 를 넣습니다("deadline"이 지난 경우도 자동으로 숨김).
+  // hidden 카드도 #solutions-<id> 링크로 들어오면 그 카드 하나만 펼쳐 보여 줍니다 — 발행한 글의 딥링크는 그대로 살아 있습니다.
   const WD = ['일', '월', '화', '수', '목', '금', '토'];
 
   function isoParts(s) {
@@ -1305,6 +1308,8 @@
   }
 
   function solStatus(s) {
+    // "hidden": true 는 손으로 정리한 카드 — 목록·개수에서 빠지고 딥링크로만 열립니다.
+    if (s.hidden === true) return { hidden: true, tone: 'none', label: '지난 안내' };
     const dl = daysLeft(s.deadline);
     if (dl !== null && dl < 0) return { hidden: true, tone: 'none', label: '' };
     if (s.opensAt) {
@@ -1372,9 +1377,9 @@
     '</div>';
   }
 
-  function solCardHTML(s) {
+  function solCardHTML(s, pinned) {
     const st = solStatus(s);
-    if (st.hidden) return '';
+    if (st.hidden && !pinned) return '';
     const total = (s.checks || []).length;
     const raw = solDoneSet(s.id);
     const done = new Set(Array.from(raw).filter(function (i) { return i >= 0 && i < total; }));
@@ -1392,13 +1397,14 @@
     }).join('');
     const checked = s.checkedAt ? s.checkedAt.slice(5).replace('-', '/') + ' 기준' : '';
 
-    return '<article class="sol-card" id="solutions-' + esc(s.id) + '" data-sol="' + esc(s.id) + '">' +
+    return '<article class="sol-card' + (pinned ? ' is-archived' : '') + '" id="solutions-' + esc(s.id) + '" data-sol="' + esc(s.id) + '">' +
       '<div class="sol-head">' +
-        '<span class="sol-kicker">' + esc(s.kicker || '해결책') + '</span>' +
+        '<span class="sol-kicker">' + esc(s.kicker || '핵심 가이드') + '</span>' +
         '<span class="sol-status" data-tone="' + st.tone + '">' + esc(st.label) + '</span>' +
       '</div>' +
       '<h3>' + esc(s.title || s.topic || '') + '</h3>' +
       (s.summary ? '<p class="sol-summary">' + esc(s.summary) + '</p>' : '') +
+      (pinned ? '<p class="sol-arch">목록에서는 뺐지만 이 링크로는 그대로 열립니다. 확인 날짜 기준 내용이고, 새 글의 핵심 가이드로는 더 쌓지 않습니다.</p>' : '') +
       (s.callout ? '<div class="sol-callout"><strong>' + esc(s.callout.title || '') + '</strong><p>' + esc(s.callout.text || '') + '</p></div>' : '') +
       (total ? '<details class="sol-details" data-sol-details="' + esc(s.id) + '"' + (done.size ? ' open' : '') + '>' +
         '<summary><span class="sd-title">1분 체크리스트</span>' +
@@ -1428,11 +1434,27 @@
     nav.hidden = !list.length;
   }
 
+  // 발행한 글·SNS에 걸린 #solutions-<id> 링크는 그대로 살립니다.
+  // 손으로 정리한 카드("hidden": true)는 목록에서는 빠지지만, 그 카드로 들어오면 카드 하나만 다시 펼칩니다.
+  function solHashId() {
+    const m = /^#solutions-(.+)$/.exec(location.hash || '');
+    if (!m) return '';
+    let id = m[1];
+    try { id = decodeURIComponent(id); } catch (_) {}
+    return id;
+  }
+  function solPinnedArchived() {
+    const id = solHashId();
+    if (!id) return null;
+    const s = state.solutions.find(function (x) { return x.id === id; });
+    return s && s.hidden === true ? s : null;
+  }
+
   function renderSolutions() {
     const listEl = $('#solList');
     if (!listEl) return;
     if (!state.solutionsLoaded) {
-      listEl.innerHTML = '<p class="sol-loading">해결책을 불러오는 중…</p>';
+      listEl.innerHTML = '<p class="sol-loading">핵심 가이드를 불러오는 중…</p>';
       renderSolTopics([]);
       const n0 = $('#solHidden');
       if (n0) n0.hidden = true;
@@ -1445,24 +1467,30 @@
     const list = all.filter(function (s) { return solMatches(s, q); });
     renderSolTopics(all);
 
-    if (!all.length) {
-      listEl.innerHTML = state.solutionsError
-        ? '<div class="empty"><strong>해결책을 불러오지 못했어요</strong>' +
-          '<p>잠시 뒤 새로고침해 주세요. 아래 목록과 도구는 그대로 쓸 수 있습니다.</p></div>'
-        : '<div class="empty"><strong>해결책 보드를 준비 중입니다</strong>' +
-          '<p>새 글의 공식 바로가기·1분 체크리스트가 여기에 쌓입니다.</p></div>';
-    } else if (!list.length) {
-      listEl.innerHTML = '<div class="empty"><strong>‘' + esc(state.solQuery.trim()) + '’ 주제가 아직 없어요</strong>' +
-        '<p>다른 말로 찾아보거나, 아래 목록에서 오늘 확인한 특가·가이드를 보세요.</p></div>';
+    // 검색 중이 아닐 때만, 정리한 카드의 딥링크를 맨 위에 하나 띄웁니다.
+    const pinned = (!q && !state.solutionsError) ? solPinnedArchived() : null;
+    const shown = pinned ? [pinned].concat(list) : list;
+
+    if (!shown.length) {
+      if (state.solutionsError) {
+        listEl.innerHTML = '<div class="empty"><strong>핵심 가이드를 불러오지 못했어요</strong>' +
+          '<p>잠시 뒤 새로고칠 주세요. 아래 목록과 도구는 그대로 쓸 수 있습니다.</p></div>';
+      } else if (!all.length) {
+        listEl.innerHTML = '<div class="empty"><strong>핵심 가이드 보드를 준비 중입니다</strong>' +
+          '<p>새 글의 공식 바로가기·체크리스트가 여기에 쌓입니다.</p></div>';
+      } else {
+        listEl.innerHTML = '<div class="empty"><strong>‘' + esc(state.solQuery.trim()) + '’ 주제가 아직 없어요</strong>' +
+          '<p>다른 말로 찾아보거나, 아래 목록에서 오늘 확인한 특가·가이드를 보세요.</p></div>';
+      }
     } else {
-      listEl.innerHTML = list.map(solCardHTML).join('');
+      listEl.innerHTML = shown.map(function (s) { return solCardHTML(s, s === pinned); }).join('');
     }
 
     const hiddenN = solSorted().length - all.length;
     const note = $('#solHidden');
     if (note) {
       note.hidden = hiddenN <= 0;
-      note.textContent = '기간이 지난 해결책 ' + hiddenN + '건은 숨겼습니다.';
+      note.textContent = '기한이 지났거나 정리한 핵심 가이드 ' + hiddenN + '건은 목록에서 뺐습니다.';
     }
   }
 
@@ -1525,7 +1553,7 @@
   }
 
   let solHighlightTimer = null;
-  // 도구·가이드 모달에서 해결책 카드로 바로 건너뛸 때 (예: 계산기 결과 하단의 #solutions 딥링크)
+  // 도구·가이드 모달에서 핵심 가이드 카드로 바로 건너뛸 때 (예: 계산기 결과 하단의 #solutions 딥링크)
   function goSolution(id) {
     if (!id) return;
     closeModal();
@@ -1549,7 +1577,12 @@
     if (!m) return;
     let id = m[1];
     try { id = decodeURIComponent(id); } catch (_) {}
-    const el = document.querySelector('.sol-card[data-sol="' + CSS.escape(id) + '"]');
+    let el = document.querySelector('.sol-card[data-sol="' + CSS.escape(id) + '"]');
+    // 정리한 카드의 딥링크로 들어온 경우 — 아직 안 그렸으면 한 번 더 그리고 다시 찾습니다.
+    if (!el && solPinnedArchived()) {
+      renderSolutions();
+      el = document.querySelector('.sol-card[data-sol="' + CSS.escape(id) + '"]');
+    }
     if (!el) return;
     el.classList.add('is-target');
     const det = el.querySelector('details');
@@ -2114,7 +2147,7 @@
       if (t) selectCat(t.dataset.cat);
     });
 
-    // 모달 밖에서 쓰는 [data-tab] CTA(시즌·해결책 하단 등)도 목록으로 데려갑니다.
+    // 모달 밖에서 쓰는 [data-tab] CTA(시즌·핵심 가이드 하단 등)도 목록으로 데려갑니다.
     document.addEventListener('click', (e) => {
       const link = e.target.closest('[data-tab]');
       if (!link || link.closest('#modal')) return;
